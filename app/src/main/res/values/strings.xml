@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">PocketNews</string>
+
+    <!-- Tabs & titles -->
+    <string name="tab_headlines">Headlines</string>
+    <string name="tab_sources">Sources</string>
+    <string name="tab_saved">Saved</string>
+    <string name="title_sources">Sources</string>
+    <string name="title_saved">Saved</string>
+    <string name="title_settings">Settings</string>
+
+    <!-- Regions -->
+    <string name="region_world">World</string>
+    <string name="region_europe">Europe</string>
+    <string name="region_greece_cyprus">Greece &amp; Cyprus</string>
+    <string name="region_americas">Americas</string>
+    <string name="region_middle_east">Middle East</string>
+    <string name="region_africa">Africa</string>
+    <string name="region_asia_pacific">Asia-Pacific</string>
+
+    <!-- Filters -->
+    <string name="filter_all">All</string>
+    <string name="filter_all_regions">All regions</string>
+
+    <!-- Actions -->
+    <string name="action_add">Add</string>
+    <string name="action_add_feed">Add feed</string>
+    <string name="action_all_off">All off</string>
+    <string name="action_all_on">All on</string>
+    <string name="action_back">Back</string>
+    <string name="action_back_to_top">Back to top</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_choose_sources">Choose sources</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_copy_link">Copy link</string>
+    <string name="action_more">More options</string>
+    <string name="action_note">Note</string>
+    <string name="action_open_browser">Open in browser</string>
+    <string name="action_open_original">Open original</string>
+    <string name="action_read">Read</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_save">Save</string>
+    <string name="action_unsave">Remove from saved</string>
+    <string name="action_save_note">Save note</string>
+    <string name="action_search">Search</string>
+    <string name="action_share">Share</string>
+    <string name="action_share_list">Share list</string>
+    <string name="action_text_size">Text size</string>
+    <string name="action_translate_to">Translate to %1$s</string>
+    <string name="action_undo">Undo</string>
+
+    <!-- Headlines -->
+    <string name="label_top_story">Top story</string>
+    <string name="bucket_today">Today</string>
+    <string name="bucket_yesterday">Yesterday</string>
+    <string name="bucket_earlier">Earlier</string>
+    <string name="bucket_undated">Undated</string>
+    <string name="status_refreshing">Fetching the latest headlines…</string>
+    <string name="status_updated">Updated %1$s</string>
+    <string name="just_now">just now</string>
+    <string name="refreshing_progress">Checked %1$d of %2$d sources</string>
+    <string name="search_headlines_hint">Search headlines</string>
+    <plurals name="sources_count">
+        <item quantity="one">%d source</item>
+        <item quantity="other">%d sources</item>
+    </plurals>
+    <plurals name="sources_failed">
+        <item quantity="one">%d source couldn\'t be reached</item>
+        <item quantity="other">%d sources couldn\'t be reached</item>
+    </plurals>
+    <string name="empty_feed_title">No headlines yet</string>
+    <string name="empty_feed_message">Pull down to fetch the latest stories from your sources.</string>
+    <string name="empty_no_match_title">Nothing matches</string>
+    <string name="empty_no_match_message">Try another language, region or search term.</string>
+    <string name="empty_filter_message">None of your switched-on sources cover this filter yet. Turn on more outlets in Sources.</string>
+    <string name="empty_no_sources_title">Pick your sources</string>
+    <string name="empty_no_sources_message">Switch on a few outlets from around the world to build your front page.</string>
+
+    <!-- Sources -->
+    <string name="sources_enabled_of">%1$d of %2$d switched on</string>
+    <string name="search_sources_hint">Search outlets or websites</string>
+    <string name="empty_sources_search">No outlet matches your search.</string>
+    <string name="label_custom">Custom</string>
+    <string name="source_added">Added %1$s</string>
+    <string name="source_in_feed">In my headlines</string>
+    <string name="source_add_to_feed">Add to my headlines</string>
+    <string name="source_error_title">Couldn\'t reach this source</string>
+    <string name="source_error_message">Check your connection and pull down to try again.</string>
+    <string name="remove_source_title">Remove feed?</string>
+    <string name="remove_source_message">%1$s will be removed from your sources.</string>
+    <string name="add_feed_title">Add a news feed</string>
+    <string name="add_feed_message">Paste an RSS/Atom feed or simply a news site\'s address — PocketNews will find its feed.</string>
+    <string name="add_feed_url">Feed or website address</string>
+    <string name="add_feed_name">Name (optional)</string>
+    <string name="add_feed_language">Language</string>
+    <string name="add_feed_region">Region</string>
+    <string name="add_feed_failed">Couldn\'t add this feed.</string>
+    <string name="language_auto">Detect</string>
+
+    <!-- Saved -->
+    <plurals name="saved_count">
+        <item quantity="one">%d story</item>
+        <item quantity="other">%d stories</item>
+    </plurals>
+    <string name="saved_offline_count">%1$d offline</string>
+    <string name="saved_ago">Saved %1$s</string>
+    <string name="search_saved_hint">Search saved stories and notes</string>
+    <string name="empty_saved_title">Nothing saved yet</string>
+    <string name="empty_saved_message">Tap the bookmark on any story to keep it here, ready to read offline. You can also share links from your browser to PocketNews.</string>
+    <string name="empty_saved_no_match">No saved story matches.</string>
+    <string name="badge_offline">Offline</string>
+    <string name="badge_downloading">Downloading…</string>
+    <string name="badge_online_only">Link only</string>
+    <string name="removed_from_saved">Removed from saved</string>
+    <string name="added_to_saved">Saved — available offline</string>
+    <string name="share_list_subject">My saved stories — PocketNews</string>
+
+    <!-- Reader -->
+    <string name="reader_loading">Preparing the full story…</string>
+    <string name="reader_failed_title">Full text unavailable</string>
+    <string name="reader_failed_message">This site doesn\'t allow reader view (or needs a subscription). You can still read it on the original page.</string>
+    <string name="reader_not_found_title">Story not found</string>
+    <string name="reader_not_found_message">It may have dropped out of the latest headlines. Save stories to keep them.</string>
+    <string name="read_on_site">Read on %1$s</string>
+    <string name="by_author">By %1$s</string>
+    <string name="reading_minutes">%1$d min read</string>
+    <string name="label_your_note">Your note</string>
+    <string name="link_copied">Link copied</string>
+    <string name="note_title">Note</string>
+    <string name="note_message">Add context, a source to call back or an angle for your story. Notes stay with the saved article.</string>
+    <string name="note_hint">Write a note…</string>
+
+    <!-- Sharing into the app -->
+    <string name="saving_shared_link">Saving link to PocketNews…</string>
+    <string name="saving_shared_failed">Couldn\'t save that link</string>
+    <string name="saved_shared_link">Saved: %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_dynamic_color">Wallpaper colours</string>
+    <string name="settings_dynamic_color_sub">Use colours from your wallpaper instead of the PocketNews palette</string>
+    <string name="settings_app_language">App language</string>
+    <string name="settings_app_language_sub">Language of menus and buttons</string>
+    <string name="settings_reading">Reading</string>
+    <string name="settings_open_in">Open stories in</string>
+    <string name="open_reader">Reader view</string>
+    <string name="open_browser">Browser</string>
+    <string name="settings_missing_images">Find missing images</string>
+    <string name="settings_missing_images_sub">Look up a picture for stories whose feed has none (uses a little more data)</string>
+    <string name="settings_data">Storage</string>
+    <string name="settings_clear_cache">Clear cached headlines</string>
+    <string name="settings_clear_cache_sub">Saved stories are kept</string>
+    <string name="clear_cache_confirm">Downloaded headlines will be removed and fetched again on the next refresh. Your saved stories and notes are not affected.</string>
+    <string name="cache_cleared">Headlines cleared</string>
+    <string name="settings_about">About</string>
+    <string name="about_text">World news from %1$d built-in sources in %2$d languages.</string>
+    <string name="tip_share_title">Save from anywhere</string>
+    <string name="tip_share_text">In any browser or app, tap Share → PocketNews to save that page here for offline reading.</string>
+
+    <!-- v1.1: sections & languages -->
+    <string name="cat_all">All</string>
+    <string name="cat_top">Top stories</string>
+    <string name="cat_world">World</string>
+    <string name="cat_politics">Politics</string>
+    <string name="cat_business">Business</string>
+    <string name="cat_tech">Technology</string>
+    <string name="cat_science">Science &amp; environment</string>
+    <string name="cat_health">Health</string>
+    <string name="cat_sports">Sports</string>
+    <string name="cat_culture">Culture</string>
+    <string name="languages_title">My languages</string>
+    <string name="languages_message">Headlines and sources come from the languages you follow. Adding a language switches on a few recommended outlets — fine-tune them in Sources.</string>
+    <plurals name="languages_count">
+        <item quantity="one">%d language</item>
+        <item quantity="other">%d languages</item>
+    </plurals>
+    <string name="add_feed_category">Section</string>
+    <string name="settings_news_languages">News languages</string>
+    <string name="settings_news_languages_sub">Languages you follow</string>
+    <string name="action_choose">Choose</string>
+
+    <!-- v1.2: topics -->
+    <string name="topics_title">Topics</string>
+    <string name="topics_message">Choose the sections shown as tabs. Hidden topics are left out of your headlines and their sources aren\'t downloaded.</string>
+    <string name="topics_edit">Choose topics</string>
+    <string name="topics_all_shown">All topics shown</string>
+    <string name="settings_topics">Topics</string>
+    <string name="settings_topics_sub">Tabs in Headlines</string>
+    <string name="sources_switched_on">Switched on</string>
+</resources>

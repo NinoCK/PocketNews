@@ -1,0 +1,130 @@
+package com.pocketnews.app.data.model
+
+import androidx.annotation.StringRes
+import com.pocketnews.app.R
+
+/**
+ * Languages that news sources can be in. Each source has exactly one language; the user picks
+ * which languages they follow ("My languages") and only sources in those languages are shown.
+ */
+enum class NewsLanguage(val code: String, val nativeName: String, val shortLabel: String) {
+    EL("el", "Ελληνικά", "ΕΛ"),
+    EN("en", "English", "EN"),
+    FR("fr", "Français", "FR"),
+    ES("es", "Español", "ES"),
+    DE("de", "Deutsch", "DE"),
+    IT("it", "Italiano", "IT"),
+    PT("pt", "Português", "PT"),
+    NL("nl", "Nederlands", "NL"),
+    PL("pl", "Polski", "PL"),
+    RU("ru", "Русский", "RU"),
+    UK("uk", "Українська", "UK"),
+    TR("tr", "Türkçe", "TR"),
+    AR("ar", "العربية", "AR"),
+    FA("fa", "فارسی", "FA"),
+    HE("he", "עברית", "HE"),
+    HI("hi", "हिन्दी", "HI"),
+    ZH("zh", "中文", "ZH"),
+    JA("ja", "日本語", "JA"),
+    KO("ko", "한국어", "KO");
+
+    /** The language's name in the app's current UI language (e.g. "Γερμανικά"). */
+    fun localizedName(): String =
+        java.util.Locale.forLanguageTag(code).getDisplayLanguage(java.util.Locale.getDefault())
+            .replaceFirstChar { it.titlecase(java.util.Locale.getDefault()) }
+
+    companion object {
+        val DEFAULT_SELECTED: Set<NewsLanguage> = setOf(EL, EN, FR)
+
+        fun fromCode(code: String?): NewsLanguage = entries.firstOrNull { it.code == code } ?: EN
+    }
+}
+
+/** Sections of the news, shown as tabs on the Headlines screen. */
+enum class Category(@StringRes val label: Int) {
+    TOP(R.string.cat_top),
+    WORLD(R.string.cat_world),
+    POLITICS(R.string.cat_politics),
+    BUSINESS(R.string.cat_business),
+    TECH(R.string.cat_tech),
+    SCIENCE(R.string.cat_science),
+    HEALTH(R.string.cat_health),
+    SPORTS(R.string.cat_sports),
+    CULTURE(R.string.cat_culture);
+
+    companion object {
+        fun fromName(name: String?): Category = entries.firstOrNull { it.name == name } ?: TOP
+    }
+}
+
+enum class Region(@StringRes val label: Int) {
+    WORLD(R.string.region_world),
+    EUROPE(R.string.region_europe),
+    GREECE_CYPRUS(R.string.region_greece_cyprus),
+    AMERICAS(R.string.region_americas),
+    MIDDLE_EAST(R.string.region_middle_east),
+    AFRICA(R.string.region_africa),
+    ASIA_PACIFIC(R.string.region_asia_pacific);
+
+    companion object {
+        fun fromName(name: String?): Region = entries.firstOrNull { it.name == name } ?: WORLD
+    }
+}
+
+data class NewsSource(
+    val id: String,
+    val name: String,
+    val feedUrl: String,
+    val language: NewsLanguage,
+    val region: Region,
+    /** ISO 3166 alpha-2 country of the outlet, "UN" for the UN, "" for pan-regional. */
+    val country: String,
+    val category: Category = Category.WORLD,
+    /** Recommended: switched on automatically when the user follows this language. */
+    val defaultEnabled: Boolean = false,
+    val isCustom: Boolean = false,
+) {
+    val domain: String = domainOf(feedUrl)
+}
+
+data class Article(
+    val id: String,
+    val sourceId: String,
+    val sourceName: String,
+    val language: NewsLanguage,
+    val region: Region,
+    val country: String,
+    val title: String,
+    val summary: String,
+    val link: String,
+    val imageUrl: String?,
+    val author: String?,
+    /** Epoch millis, or null when the feed gave no usable date. */
+    val publishedAt: Long?,
+    val imageResolved: Boolean = true,
+    val category: Category = Category.TOP,
+)
+
+data class SavedArticle(
+    val article: Article,
+    val savedAt: Long,
+    val content: List<ContentBlock>,
+    val contentStatus: ContentStatus,
+    val note: String?,
+)
+
+enum class ContentStatus { PENDING, READY, FAILED }
+
+sealed interface ContentBlock {
+    val text: String
+
+    data class Paragraph(override val text: String) : ContentBlock
+    data class Heading(override val text: String) : ContentBlock
+    data class Quote(override val text: String) : ContentBlock
+}
+
+fun domainOf(url: String): String {
+    val host = runCatching { java.net.URI(url.trim()).host }.getOrNull() ?: return url
+    return host.removePrefix("www.").removePrefix("feeds.").removePrefix("rss.")
+        .removePrefix("moxie.").removePrefix("syndication.")
+}

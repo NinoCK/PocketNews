@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tabs & titles -->
+    <string name="tab_headlines">Ειδήσεις</string>
+    <string name="tab_sources">Πηγές</string>
+    <string name="tab_saved">Αποθηκευμένα</string>
+    <string name="title_sources">Πηγές</string>
+    <string name="title_saved">Αποθηκευμένα</string>
+    <string name="title_settings">Ρυθμίσεις</string>
+
+    <!-- Regions -->
+    <string name="region_world">Κόσμος</string>
+    <string name="region_europe">Ευρώπη</string>
+    <string name="region_greece_cyprus">Ελλάδα &amp; Κύπρος</string>
+    <string name="region_americas">Αμερική</string>
+    <string name="region_middle_east">Μέση Ανατολή</string>
+    <string name="region_africa">Αφρική</string>
+    <string name="region_asia_pacific">Ασία-Ειρηνικός</string>
+
+    <!-- Filters -->
+    <string name="filter_all">Όλα</string>
+    <string name="filter_all_regions">Όλες οι περιοχές</string>
+
+    <!-- Actions -->
+    <string name="action_add">Προσθήκη</string>
+    <string name="action_add_feed">Νέα ροή</string>
+    <string name="action_all_off">Απενεργοποίηση όλων</string>
+    <string name="action_all_on">Ενεργοποίηση όλων</string>
+    <string name="action_back">Πίσω</string>
+    <string name="action_back_to_top">Στην αρχή</string>
+    <string name="action_cancel">Άκυρο</string>
+    <string name="action_choose_sources">Επιλογή πηγών</string>
+    <string name="action_clear">Διαγραφή</string>
+    <string name="action_copy_link">Αντιγραφή συνδέσμου</string>
+    <string name="action_more">Περισσότερα</string>
+    <string name="action_note">Σημείωση</string>
+    <string name="action_open_browser">Άνοιγμα στον browser</string>
+    <string name="action_open_original">Άνοιγμα πρωτότυπου</string>
+    <string name="action_read">Ανάγνωση</string>
+    <string name="action_refresh">Ανανέωση</string>
+    <string name="action_remove">Αφαίρεση</string>
+    <string name="action_retry">Δοκιμή ξανά</string>
+    <string name="action_save">Αποθήκευση</string>
+    <string name="action_unsave">Αφαίρεση από τα αποθηκευμένα</string>
+    <string name="action_save_note">Αποθήκευση σημείωσης</string>
+    <string name="action_search">Αναζήτηση</string>
+    <string name="action_share">Κοινοποίηση</string>
+    <string name="action_share_list">Κοινοποίηση λίστας</string>
+    <string name="action_text_size">Μέγεθος κειμένου</string>
+    <string name="action_translate_to">Μετάφραση στα %1$s</string>
+    <string name="action_undo">Αναίρεση</string>
+
+    <!-- Headlines -->
+    <string name="label_top_story">Κύριο θέμα</string>
+    <string name="bucket_today">Σήμερα</string>
+    <string name="bucket_yesterday">Χθες</string>
+    <string name="bucket_earlier">Νωρίτερα</string>
+    <string name="bucket_undated">Χωρίς ημερομηνία</string>
+    <string name="status_refreshing">Λήψη των τελευταίων ειδήσεων…</string>
+    <string name="status_updated">Ενημέρωση %1$s</string>
+    <string name="just_now">μόλις τώρα</string>
+    <string name="refreshing_progress">Ελέγχθηκαν %1$d από %2$d πηγές</string>
+    <string name="search_headlines_hint">Αναζήτηση ειδήσεων</string>
+    <plurals name="sources_count">
+        <item quantity="one">%d πηγή</item>
+        <item quantity="other">%d πηγές</item>
+    </plurals>
+    <plurals name="sources_failed">
+        <item quantity="one">%d πηγή δεν ήταν διαθέσιμη</item>
+        <item quantity="other">%d πηγές δεν ήταν διαθέσιμες</item>
+    </plurals>
+    <string name="empty_feed_title">Δεν υπάρχουν ακόμη ειδήσεις</string>
+    <string name="empty_feed_message">Σύρετε προς τα κάτω για να φέρετε τα τελευταία νέα από τις πηγές σας.</string>
+    <string name="empty_no_match_title">Δεν βρέθηκε τίποτα</string>
+    <string name="empty_no_match_message">Δοκιμάστε άλλη γλώσσα, περιοχή ή όρο αναζήτησης.</string>
+    <string name="empty_filter_message">Καμία από τις ενεργές πηγές σας δεν καλύπτει αυτό το φίλτρο. Ενεργοποιήστε περισσότερα μέσα στις Πηγές.</string>
+    <string name="empty_no_sources_title">Διαλέξτε πηγές</string>
+    <string name="empty_no_sources_message">Ενεργοποιήστε μέσα ενημέρωσης από όλο τον κόσμο για να φτιάξετε το δικό σας πρωτοσέλιδο.</string>
+
+    <!-- Sources -->
+    <string name="sources_enabled_of">%1$d από %2$d ενεργές</string>
+    <string name="search_sources_hint">Αναζήτηση μέσων ή ιστοτόπων</string>
+    <string name="empty_sources_search">Καμία πηγή δεν ταιριάζει με την αναζήτηση.</string>
+    <string name="label_custom">Δική μου</string>
+    <string name="source_added">Προστέθηκε: %1$s</string>
+    <string name="source_in_feed">Στις ειδήσεις μου</string>
+    <string name="source_add_to_feed">Προσθήκη στις ειδήσεις μου</string>
+    <string name="source_error_title">Η πηγή δεν είναι διαθέσιμη</string>
+    <string name="source_error_message">Ελέγξτε τη σύνδεση και σύρετε προς τα κάτω για νέα προσπάθεια.</string>
+    <string name="remove_source_title">Αφαίρεση ροής;</string>
+    <string name="remove_source_message">Η πηγή %1$s θα αφαιρεθεί.</string>
+    <string name="add_feed_title">Προσθήκη ροής ειδήσεων</string>
+    <string name="add_feed_message">Επικολλήστε μια ροή RSS/Atom ή απλώς τη διεύθυνση ενός ειδησεογραφικού site — το PocketNews θα βρει τη ροή του.</string>
+    <string name="add_feed_url">Διεύθυνση ροής ή ιστοτόπου</string>
+    <string name="add_feed_name">Όνομα (προαιρετικό)</string>
+    <string name="add_feed_language">Γλώσσα</string>
+    <string name="add_feed_region">Περιοχή</string>
+    <string name="add_feed_failed">Δεν ήταν δυνατή η προσθήκη της ροής.</string>
+    <string name="language_auto">Αυτόματα</string>
+
+    <!-- Saved -->
+    <plurals name="saved_count">
+        <item quantity="one">%d άρθρο</item>
+        <item quantity="other">%d άρθρα</item>
+    </plurals>
+    <string name="saved_offline_count">%1$d εκτός σύνδεσης</string>
+    <string name="saved_ago">Αποθηκεύτηκε %1$s</string>
+    <string name="search_saved_hint">Αναζήτηση σε άρθρα και σημειώσεις</string>
+    <string name="empty_saved_title">Δεν έχετε αποθηκεύσει τίποτα</string>
+    <string name="empty_saved_message">Πατήστε τον σελιδοδείκτη σε οποιοδήποτε άρθρο για να το κρατήσετε εδώ, έτοιμο για ανάγνωση χωρίς σύνδεση. Μπορείτε επίσης να κοινοποιήσετε συνδέσμους από τον browser στο PocketNews.</string>
+    <string name="empty_saved_no_match">Κανένα αποθηκευμένο άρθρο δεν ταιριάζει.</string>
+    <string name="badge_offline">Εκτός σύνδεσης</string>
+    <string name="badge_downloading">Λήψη…</string>
+    <string name="badge_online_only">Μόνο σύνδεσμος</string>
+    <string name="removed_from_saved">Αφαιρέθηκε από τα αποθηκευμένα</string>
+    <string name="added_to_saved">Αποθηκεύτηκε — διαθέσιμο εκτός σύνδεσης</string>
+    <string name="share_list_subject">Τα αποθηκευμένα μου άρθρα — PocketNews</string>
+
+    <!-- Reader -->
+    <string name="reader_loading">Ετοιμάζουμε το πλήρες κείμενο…</string>
+    <string name="reader_failed_title">Το πλήρες κείμενο δεν είναι διαθέσιμο</string>
+    <string name="reader_failed_message">Αυτός ο ιστότοπος δεν επιτρέπει προβολή ανάγνωσης (ή απαιτεί συνδρομή). Μπορείτε να το διαβάσετε στην αρχική σελίδα.</string>
+    <string name="reader_not_found_title">Το άρθρο δεν βρέθηκε</string>
+    <string name="reader_not_found_message">Ίσως δεν είναι πια στις τελευταίες ειδήσεις. Αποθηκεύστε άρθρα για να τα κρατήσετε.</string>
+    <string name="read_on_site">Ανάγνωση στο %1$s</string>
+    <string name="by_author">Γράφει: %1$s</string>
+    <string name="reading_minutes">%1$d λεπτά ανάγνωσης</string>
+    <string name="label_your_note">Η σημείωσή σας</string>
+    <string name="link_copied">Ο σύνδεσμος αντιγράφηκε</string>
+    <string name="note_title">Σημείωση</string>
+    <string name="note_message">Προσθέστε πλαίσιο, μια πηγή για να επικοινωνήσετε ή μια οπτική για το ρεπορτάζ σας. Οι σημειώσεις μένουν μαζί με το αποθηκευμένο άρθρο.</string>
+    <string name="note_hint">Γράψτε μια σημείωση…</string>
+
+    <!-- Sharing into the app -->
+    <string name="saving_shared_link">Αποθήκευση συνδέσμου στο PocketNews…</string>
+    <string name="saving_shared_failed">Δεν ήταν δυνατή η αποθήκευση του συνδέσμου</string>
+    <string name="saved_shared_link">Αποθηκεύτηκε: %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance">Εμφάνιση</string>
+    <string name="settings_theme">Θέμα</string>
+    <string name="theme_system">Σύστημα</string>
+    <string name="theme_light">Φωτεινό</string>
+    <string name="theme_dark">Σκούρο</string>
+    <string name="settings_dynamic_color">Χρώματα ταπετσαρίας</string>
+    <string name="settings_dynamic_color_sub">Χρήση χρωμάτων από την ταπετσαρία αντί της παλέτας του PocketNews</string>
+    <string name="settings_app_language">Γλώσσα εφαρμογής</string>
+    <string name="settings_app_language_sub">Γλώσσα μενού και κουμπιών</string>
+    <string name="settings_reading">Ανάγνωση</string>
+    <string name="settings_open_in">Άνοιγμα άρθρων σε</string>
+    <string name="open_reader">Προβολή ανάγνωσης</string>
+    <string name="open_browser">Browser</string>
+    <string name="settings_missing_images">Εύρεση εικόνων που λείπουν</string>
+    <string name="settings_missing_images_sub">Αναζήτηση εικόνας για άρθρα χωρίς εικόνα στη ροή (λίγο περισσότερα δεδομένα)</string>
+    <string name="settings_data">Αποθηκευτικός χώρος</string>
+    <string name="settings_clear_cache">Διαγραφή αποθηκευμένων τίτλων</string>
+    <string name="settings_clear_cache_sub">Τα αποθηκευμένα άρθρα διατηρούνται</string>
+    <string name="clear_cache_confirm">Οι τίτλοι που έχουν ληφθεί θα διαγραφούν και θα ξαναφορτωθούν στην επόμενη ανανέωση. Τα αποθηκευμένα άρθρα και οι σημειώσεις σας δεν επηρεάζονται.</string>
+    <string name="cache_cleared">Οι τίτλοι διαγράφηκαν</string>
+    <string name="settings_about">Σχετικά</string>
+    <string name="about_text">Ειδήσεις από όλο τον κόσμο: %1$d ενσωματωμένες πηγές σε %2$d γλώσσες.</string>
+    <string name="tip_share_title">Αποθήκευση από παντού</string>
+    <string name="tip_share_text">Σε οποιονδήποτε browser ή εφαρμογή, πατήστε Κοινοποίηση → PocketNews για να αποθηκεύσετε τη σελίδα για ανάγνωση χωρίς σύνδεση.</string>
+
+    <!-- v1.1: sections & languages -->
+    <string name="cat_all">Όλα</string>
+    <string name="cat_top">Επικαιρότητα</string>
+    <string name="cat_world">Κόσμος</string>
+    <string name="cat_politics">Πολιτική</string>
+    <string name="cat_business">Οικονομία</string>
+    <string name="cat_tech">Τεχνολογία</string>
+    <string name="cat_science">Επιστήμη &amp; Περιβάλλον</string>
+    <string name="cat_health">Υγεία</string>
+    <string name="cat_sports">Αθλητικά</string>
+    <string name="cat_culture">Πολιτισμός</string>
+    <string name="languages_title">Οι γλώσσες μου</string>
+    <string name="languages_message">Οι ειδήσεις και οι πηγές προέρχονται από τις γλώσσες που ακολουθείτε. Όταν προσθέτετε μια γλώσσα, ενεργοποιούνται μερικά προτεινόμενα μέσα — ρυθμίστε τα από τις Πηγές.</string>
+    <plurals name="languages_count">
+        <item quantity="one">%d γλώσσα</item>
+        <item quantity="other">%d γλώσσες</item>
+    </plurals>
+    <string name="add_feed_category">Ενότητα</string>
+    <string name="settings_news_languages">Γλώσσες ειδήσεων</string>
+    <string name="settings_news_languages_sub">Γλώσσες που ακολουθείτε</string>
+    <string name="action_choose">Επιλογή</string>
+
+    <!-- v1.2: topics -->
+    <string name="topics_title">Θέματα</string>
+    <string name="topics_message">Διαλέξτε ποιες ενότητες εμφανίζονται ως καρτέλες. Τα κρυμμένα θέματα δεν εμφανίζονται στις ειδήσεις σας και οι πηγές τους δεν κατεβαίνουν.</string>
+    <string name="topics_edit">Επιλογή θεμάτων</string>
+    <string name="topics_all_shown">Εμφανίζονται όλα τα θέματα</string>
+    <string name="settings_topics">Θέματα</string>
+    <string name="settings_topics_sub">Καρτέλες στις Ειδήσεις</string>
+    <string name="sources_switched_on">Ενεργές</string>
+</resources>

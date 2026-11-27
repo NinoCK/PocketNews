@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Back up saved articles and preferences; skip throwaway caches. -->
+<full-backup-content>
+    <include domain="database" path="pocketnews.db" />
+    <include domain="file" path="datastore/" />
+</full-backup-content>

@@ -78,8 +78,11 @@ object FeedContract {
     const val DEFAULT_LIMIT = 100
     const val MAX_LIMIT = 500
 
-    /** Thumbnails are scaled so their shorter side is about this many pixels. */
+    /** Thumbnails: shorter side at most this many pixels, longer side at most twice that (2:1). */
     const val THUMBNAIL_SIZE_PX = 256
+    const val THUMBNAIL_MAX_ASPECT = 2
+    /** An image that couldn't be fetched or decoded isn't tried again for this long. */
+    const val THUMBNAIL_RETRY_AFTER_MS = 15 * 60 * 1000L
     const val THUMBNAIL_MIME_TYPE = "image/webp"
 
     fun authority(applicationId: String): String = applicationId + AUTHORITY_SUFFIX

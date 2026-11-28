@@ -17,8 +17,9 @@ import com.pocketnews.app.data.feed.SourceCatalog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 
@@ -105,14 +106,32 @@ class FeedProvider : ContentProvider() {
 
     // ── Thumbnails ──────────────────────────────────────────────────────────
 
+    /**
+     * A cached thumbnail is served as its file. On a miss the caller gets a pipe at once, filled
+     * in the app's background scope once the image is made (or closed with an error), so a list
+     * of thumbnails never ties up the binder threads waiting for the network.
+     */
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         if (mode != "r") throw FileNotFoundException("Read-only: $uri")
-        val path = FeedPath.match(uri.pathSegments) as? FeedPath.Thumbnail
+        val id = (FeedPath.match(uri.pathSegments) as? FeedPath.Thumbnail)?.articleId
             ?: throw FileNotFoundException("Not a thumbnail: $uri")
-        val file = runBlocking(Dispatchers.IO) {
-            withTimeoutOrNull(THUMBNAIL_TIMEOUT_MS) { runCatching { thumbnails.get(path.articleId) }.getOrNull() }
-        } ?: throw FileNotFoundException("No image for ${path.articleId}")
-        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        thumbnails.cached(id)?.let { return ParcelFileDescriptor.open(it, ParcelFileDescriptor.MODE_READ_ONLY) }
+
+        val url = io { thumbnails.imageUrl(id) } ?: throw FileNotFoundException("No image for $id")
+        if (thumbnails.recentlyFailed(id, url)) throw FileNotFoundException("Image failed recently: $id")
+        val (read, write) = ParcelFileDescriptor.createReliablePipe()
+        container.appScope.launch { deliver(runCatching { thumbnails.render(id, url) }.getOrNull(), write, id) }
+        return read
+    }
+
+    private fun deliver(file: File?, write: ParcelFileDescriptor, id: String) {
+        val input = file?.let { runCatching { it.inputStream() }.getOrNull() }
+        if (input == null) {
+            runCatching { write.closeWithError("No image for $id") }
+            return
+        }
+        // The reader may have gone away meanwhile; the thumbnail stays cached for next time.
+        runCatching { input.use { from -> ParcelFileDescriptor.AutoCloseOutputStream(write).use { from.copyTo(it) } } }
     }
 
     // ── Calls ───────────────────────────────────────────────────────────────
@@ -205,8 +224,4 @@ class FeedProvider : ContentProvider() {
 
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int =
         throw UnsupportedOperationException("Read-only")
-
-    private companion object {
-        const val THUMBNAIL_TIMEOUT_MS = 30_000L
-    }
 }

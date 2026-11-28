@@ -2,8 +2,8 @@ package com.pocketnews.app.provider
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Matrix
 import android.os.Build
-import androidx.core.graphics.scale
 import coil3.SingletonImageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
@@ -17,35 +17,49 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
-import kotlin.math.min
-import kotlin.math.roundToInt
 
 /**
  * Small WebP copies of headline images for other apps (the launcher has no network permission).
  * Made on first request through the app's own image loader (same HTTP client and disk cache),
- * then kept in the cache directory for a few days.
+ * then kept in the cache directory for a few days. Images that fail are not retried for a while.
  */
 class FeedThumbnails(private val context: Context, private val feedDao: FeedDao) {
 
     private val dir = File(context.cacheDir, DIR_NAME)
     private val locks = ConcurrentHashMap<String, Mutex>()
     private val gate = Semaphore(MAX_PARALLEL_FETCHES)
+    private val failures = FailureMemory()
     private val lastPrune = AtomicLong(0L)
 
-    /** The thumbnail file for [articleId], or null when the headline is gone or has no image. */
-    suspend fun get(articleId: String): File? {
+    /** The finished thumbnail for [articleId], if there is one. A file check only. */
+    fun cached(articleId: String): File? {
         require(isArticleId(articleId)) { "Not an article id" }
-        val target = File(dir, "$articleId.webp")
-        if (target.length() > 0) return target
+        return File(dir, "$articleId.webp").takeIf { it.length() > 0 }
+    }
+
+    /** The headline's image address, or null when the headline is gone or has no image. */
+    suspend fun imageUrl(articleId: String): String? = feedDao.get(articleId)?.imageUrl
+
+    /** True when this image failed recently; it isn't tried again until the retry delay is over. */
+    fun recentlyFailed(articleId: String, url: String): Boolean = failures.hasFailed(failureKey(articleId, url))
+
+    /** Makes (or finds) the thumbnail for [articleId] from [url]; null, and remembered, on failure. */
+    suspend fun render(articleId: String, url: String): File? {
+        cached(articleId)?.let { return it }
         val lock = locks.computeIfAbsent(articleId) { Mutex() }
         val file = try {
             lock.withLock {
-                if (target.length() > 0) return@withLock target
-                val url = feedDao.get(articleId)?.imageUrl ?: return@withLock null
-                gate.withPermit { render(url, target) }
+                cached(articleId) ?: if (recentlyFailed(articleId, url)) {
+                    null
+                } else {
+                    gate.withPermit {
+                        withTimeoutOrNull(RENDER_TIMEOUT_MS) { runCatching { draw(url, File(dir, "$articleId.webp")) }.getOrNull() }
+                    }.also { if (it == null) failures.markFailed(failureKey(articleId, url)) }
+                }
             }
         } finally {
             locks.remove(articleId, lock)
@@ -54,7 +68,7 @@ class FeedThumbnails(private val context: Context, private val feedDao: FeedDao)
         return file
     }
 
-    private suspend fun render(url: String, target: File): File? {
+    private suspend fun draw(url: String, target: File): File? {
         val request = ImageRequest.Builder(context)
             .data(url)
             .size(FeedContract.THUMBNAIL_SIZE_PX, FeedContract.THUMBNAIL_SIZE_PX)
@@ -64,7 +78,7 @@ class FeedThumbnails(private val context: Context, private val feedDao: FeedDao)
             .memoryCachePolicy(CachePolicy.DISABLED)
             .build()
         val result = SingletonImageLoader.get(context).execute(request) as? SuccessResult ?: return null
-        val bitmap = downscale(result.image.toBitmap())
+        val bitmap = fit(result.image.toBitmap())
 
         if (!dir.isDirectory && !dir.mkdirs()) return null
         val tmp = File.createTempFile(target.name, ".tmp", dir)
@@ -77,14 +91,16 @@ class FeedThumbnails(private val context: Context, private val feedDao: FeedDao)
         return target
     }
 
-    /** Shorter side down to [FeedContract.THUMBNAIL_SIZE_PX]; never scaled up. */
-    private fun downscale(bitmap: Bitmap): Bitmap {
-        val shorter = min(bitmap.width, bitmap.height)
-        if (shorter <= FeedContract.THUMBNAIL_SIZE_PX) return bitmap
-        val f = FeedContract.THUMBNAIL_SIZE_PX.toFloat() / shorter
-        val w = (bitmap.width * f).roundToInt().coerceAtLeast(1)
-        val h = (bitmap.height * f).roundToInt().coerceAtLeast(1)
-        return bitmap.scale(w, h)
+    /** Centre-crop to at most 2:1 and scale down per [thumbnailGeometry]. */
+    private fun fit(bitmap: Bitmap): Bitmap {
+        val g = thumbnailGeometry(bitmap.width, bitmap.height)
+        if (g.cropWidth == bitmap.width && g.cropHeight == bitmap.height &&
+            g.width == bitmap.width && g.height == bitmap.height
+        ) return bitmap
+        val matrix = Matrix().apply {
+            setScale(g.width.toFloat() / g.cropWidth, g.height.toFloat() / g.cropHeight)
+        }
+        return Bitmap.createBitmap(bitmap, g.cropX, g.cropY, g.cropWidth, g.cropHeight, matrix, true)
     }
 
     private fun webp(): Bitmap.CompressFormat =
@@ -103,10 +119,13 @@ class FeedThumbnails(private val context: Context, private val feedDao: FeedDao)
         dir.listFiles()?.forEach { f -> if (now - f.lastModified() > KEEP_FOR_MS) f.delete() }
     }
 
+    private fun failureKey(articleId: String, url: String) = "$articleId $url"
+
     private companion object {
         const val DIR_NAME = "feed_thumbnails"
         const val QUALITY = 80
         const val MAX_PARALLEL_FETCHES = 4
+        const val RENDER_TIMEOUT_MS = 30_000L
         const val PRUNE_EVERY_MS = 6L * 60 * 60 * 1000
         const val KEEP_FOR_MS = 4L * 24 * 60 * 60 * 1000
     }

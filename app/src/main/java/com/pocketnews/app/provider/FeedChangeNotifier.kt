@@ -10,12 +10,13 @@ import com.pocketnews.app.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -41,18 +42,15 @@ class FeedChangeNotifier(
 
     fun start() {
         scope.launch {
-            merge(
-                repository.refreshState.map { it.running }.distinctUntilChanged().drop(1).map { false },
-                settings.visibleCategories.drop(1).map { true },
-                settings.enabledSourceIds.drop(1).map { false },
-                settings.followedLanguages.drop(1).map { false },
-                database.invalidationTracker.createFlow(FEED_TABLE, CUSTOM_SOURCES_TABLE, emitInitialState = false)
-                    // During a refresh the notices at its start and end are enough.
-                    .filter { !repository.refreshState.value.running }
-                    .map { false },
-            )
-                // Notices are best effort: a failing source of changes must not take the app down.
-                .catch { Log.w(TAG, "Feed change notices stopped", it) }
+            changes()
+                // A failing source of changes must neither take the app down nor end the notices:
+                // start again after a growing pause, with one notice for whatever was missed.
+                .retryWhen { cause, attempt ->
+                    Log.w(TAG, "Feed change notices failed; restarting", cause)
+                    delay(noticeRetryDelayMs(attempt))
+                    post(topics = true)
+                    true
+                }
                 .collect { topics -> post(topics) }
         }
         scope.launch {
@@ -67,6 +65,18 @@ class FeedChangeNotifier(
             }
         }
     }
+
+    /** Emits true when topics changed (headlines may have too), false when only headlines did. */
+    private fun changes(): Flow<Boolean> = merge(
+        repository.refreshState.map { it.running }.distinctUntilChanged().drop(1).map { false },
+        settings.visibleCategories.drop(1).map { true },
+        settings.enabledSourceIds.drop(1).map { false },
+        settings.followedLanguages.drop(1).map { false },
+        database.invalidationTracker.createFlow(FEED_TABLE, CUSTOM_SOURCES_TABLE, emitInitialState = false)
+            // During a refresh the notices at its start and end are enough.
+            .filter { !repository.refreshState.value.running }
+            .map { false },
+    )
 
     /** Topic labels changed (the app's language changed). */
     fun topicsChanged() = post(topics = true)
@@ -83,3 +93,7 @@ class FeedChangeNotifier(
         const val COALESCE_MS = 500L
     }
 }
+
+/** Pause before restarting the change notices: 1 s, doubling per failure, at most a minute. */
+internal fun noticeRetryDelayMs(attempt: Long): Long =
+    if (attempt >= 6) 60_000L else (1_000L shl attempt.coerceAtLeast(0).toInt()).coerceAtMost(60_000L)

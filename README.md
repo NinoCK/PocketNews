@@ -3,7 +3,7 @@
 World news in your pocket — a Kotlin / Jetpack Compose Android app with a **Material 3 Expressive**
 design, built for a reporter who follows international news in **Greek, English and French**.
 
-Current version: **1.2.0** (Android 8.0+, ~2.3 MB). Signed APKs are built locally into
+Current version: **1.3.0** (Android 8.0+, ~2.3 MB). Signed APKs are built locally into
 `release/` and are not committed to git; build your own with `assembleRelease` (see below).
 Updates install over earlier versions without losing saved stories.
 
@@ -34,6 +34,11 @@ Updates install over earlier versions without losing saved stories.
   automatically and its language detected.
 - Images recovered from the article page when a feed has none, pull-to-refresh with the Expressive
   loading indicator, wavy progress while fetching, day-grouped headlines with sticky headers.
+- **Headlines for your launcher:** PocketLauncher (or any app holding
+  `com.pocketnews.permission.READ_FEED`) can show your topics and headlines with their images, ask
+  PocketNews to refresh, save stories, and open them in PocketNews's reader. Saved stories and
+  notes are never shared. The contract is described in
+  [docs/contracts/pocketnews-feed.md](docs/contracts/pocketnews-feed.md).
 - UI in **English, Greek and French** (Android 13+ lets you choose per app in Settings),
   light/dark theme, optional wallpaper (dynamic) colours.
 
@@ -42,7 +47,7 @@ shows the summary and an *Open original* button.
 
 ## Installing on a phone
 
-1. Copy `release/PocketNews-v1.2.0.apk` (built locally) to the phone (USB, email, cloud drive…).
+1. Copy `release/PocketNews-v1.3.0.apk` (built locally) to the phone (USB, email, cloud drive…).
 2. Open it and allow *Install unknown apps* for the app you opened it from when asked.
 
 ## Signing key — back it up!
@@ -59,9 +64,14 @@ Requirements: JDK 17+, Android SDK (platform 37.2 is downloaded automatically by
 ```powershell
 .\gradlew.bat assembleRelease      # signed APK → app\build\outputs\apk\release\app-release.apk
 .\gradlew.bat assembleDebug        # debug build (installs side-by-side as com.pocketnews.app.debug)
+.\gradlew.bat lintDebug            # lint (app/lint-baseline.xml holds errors that predate 1.3.0)
 .\gradlew.bat testDebugUnitTest    # unit tests
 .\gradlew.bat testDebugUnitTest -Plive=true   # also checks every built-in feed over the network
 ```
+
+Since 1.3.0 both builds declare the `READ_FEED` permission. Android won't install a second app that
+declares a permission already declared by an app with a different signing key, so a debug build
+and a 1.3.0+ release can only be installed side by side when they are signed with the same key.
 
 Stack: Kotlin 2.4, AGP 9.5, Compose BOM 2026.11 (Material 3 1.5 Expressive), Navigation Compose,
 Room, DataStore, OkHttp, jsoup, Coil 3.
@@ -77,5 +87,8 @@ app/src/main/java/com/pocketnews/app/
   data/reader/ArticleExtractor  reader-mode text extraction
   data/NewsRepository.kt        refresh, cache, saving, custom feeds
   data/db/Database.kt           Room tables (headlines cache, saved articles, custom feeds)
+  provider/                     launcher feed: FeedProvider (topics, headlines, thumbnails, calls),
+                                FeedContract (every shared name), change notices
+  ReaderActivity.kt             reader-only screen other apps open with OPEN_ARTICLE
   ui/…                          Compose screens: feed, sources, saved, reader, settings
 ```

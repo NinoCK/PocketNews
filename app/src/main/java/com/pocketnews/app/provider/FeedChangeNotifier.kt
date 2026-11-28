@@ -2,6 +2,7 @@ package com.pocketnews.app.provider
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.core.net.toUri
 import com.pocketnews.app.data.NewsRepository
 import com.pocketnews.app.data.db.PocketNewsDatabase
@@ -9,6 +10,7 @@ import com.pocketnews.app.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
@@ -48,15 +50,20 @@ class FeedChangeNotifier(
                     // During a refresh the notices at its start and end are enough.
                     .filter { !repository.refreshState.value.running }
                     .map { false },
-            ).collect { topics -> post(topics) }
+            )
+                // Notices are best effort: a failing source of changes must not take the app down.
+                .catch { Log.w(TAG, "Feed change notices stopped", it) }
+                .collect { topics -> post(topics) }
         }
         scope.launch {
             while (true) {
                 wake.receive()
                 delay(COALESCE_MS)
-                val resolver = context.contentResolver
-                if (topicsPending.getAndSet(false)) resolver.notifyChange(topicsUri, null, 0)
-                resolver.notifyChange(headlinesUri, null, 0)
+                runCatching {
+                    val resolver = context.contentResolver
+                    if (topicsPending.getAndSet(false)) resolver.notifyChange(topicsUri, null, 0)
+                    resolver.notifyChange(headlinesUri, null, 0)
+                }.onFailure { Log.w(TAG, "notifyChange failed", it) }
             }
         }
     }
@@ -70,6 +77,7 @@ class FeedChangeNotifier(
     }
 
     private companion object {
+        const val TAG = "FeedChangeNotifier"
         const val FEED_TABLE = "feed_items"
         const val CUSTOM_SOURCES_TABLE = "custom_sources"
         const val COALESCE_MS = 500L

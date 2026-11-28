@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
 import android.os.ParcelFileDescriptor
-import androidx.core.os.bundleOf
 import com.pocketnews.app.AppContainer
 import com.pocketnews.app.appContainer
 import com.pocketnews.app.data.feed.SourceCatalog
@@ -20,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.FileNotFoundException
+import java.io.IOException
 
 /**
  * Read-only view of PocketNews's topics and headlines for other apps, guarded by
@@ -56,7 +56,7 @@ class FeedProvider : ContentProvider() {
         return when (FeedPath.match(uri.pathSegments)) {
             FeedPath.Topics -> {
                 val columns = FeedSelection.projection(projection, FeedContract.Topics.COLUMNS)
-                val rows = runBlocking(Dispatchers.IO) {
+                val rows = io {
                     FeedSelection.topics(container.settings.visibleCategories.first()) { ctx.getString(it.label) }
                 }
                 MatrixCursor(columns.toTypedArray(), rows.size).apply {
@@ -68,7 +68,7 @@ class FeedProvider : ContentProvider() {
                 val columns = FeedSelection.projection(projection, FeedContract.Headlines.COLUMNS)
                 val topic = TopicFilter.parse(uri.getQueryParameter(FeedContract.PARAM_TOPIC))
                 val limit = parseLimit(uri.getQueryParameter(FeedContract.PARAM_LIMIT))
-                val rows = runBlocking(Dispatchers.IO) { headlines(topic, limit) }
+                val rows = io { headlines(topic, limit) }
                 MatrixCursor(columns.toTypedArray(), rows.size).apply {
                     rows.forEach { row -> addRow(columns.map(row::value)) }
                     setNotificationUri(ctx.contentResolver, container.feedNotifier.headlinesUri)
@@ -123,14 +123,14 @@ class FeedProvider : ContentProvider() {
             throw SecurityException("$method requires ${FeedContract.PERMISSION_READ_FEED}")
         }
         return when (method) {
-            FeedContract.METHOD_INFO -> runBlocking(Dispatchers.IO) { info() }
+            FeedContract.METHOD_INFO -> io { info() }
             FeedContract.METHOD_REFRESH -> {
                 refreshIfStale()
-                runBlocking(Dispatchers.IO) { info() }
+                io { info() }
             }
             FeedContract.METHOD_SAVE -> {
                 val id = arg ?: extras?.getString(FeedContract.KEY_ID) ?: extras?.getString(FeedContract.EXTRA_ARTICLE_ID)
-                bundleOf(FeedContract.KEY_SAVED to runBlocking(Dispatchers.IO) { save(id) })
+                Bundle().apply { putBoolean(FeedContract.KEY_SAVED, io { save(id) }) }
             }
             else -> null
         }
@@ -150,13 +150,25 @@ class FeedProvider : ContentProvider() {
      * old, and returns as soon as it has started (the refresh runs in the app's background scope).
      */
     private fun refreshIfStale() {
-        val last = runBlocking(Dispatchers.IO) { container.settings.lastRefresh.first() } ?: 0L
+        val last = io { container.settings.lastRefresh.first() } ?: 0L
         if (System.currentTimeMillis() - last > FeedContract.REFRESH_STALE_AFTER_MS) {
             // Started on the main thread like the app's own refreshes; refreshAll() then hands back
             // the running refresh instead of starting a second one.
             refreshJob = onMainThread { container.repository.refreshAll() }
         }
     }
+
+    /**
+     * Runs [block] on [Dispatchers.IO] and waits. Failures other than the ones a provider may throw
+     * (a settings file that can't be read, say) reach the caller as IllegalStateException, which
+     * Binder can carry, instead of breaking the binder call.
+     */
+    private fun <T> io(block: suspend () -> T): T =
+        try {
+            runBlocking(Dispatchers.IO) { block() }
+        } catch (e: IOException) {
+            throw IllegalStateException(e.message, e)
+        }
 
     private fun <T> onMainThread(block: () -> T): T =
         if (Looper.myLooper() == Looper.getMainLooper()) block() else runBlocking(Dispatchers.Main) { block() }

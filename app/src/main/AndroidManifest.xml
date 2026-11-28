@@ -44,6 +44,22 @@
             </intent-filter>
         </activity>
 
+        <!-- Reader-only screen that other apps open with OPEN_ARTICLE (launcher feed contract v1):
+             its own task (no affinity with MainActivity's), out of recents; Back finishes it. -->
+        <activity
+            android:name=".ReaderActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.PocketNews">
+            <intent-filter>
+                <action android:name="com.pocketnews.app.action.OPEN_ARTICLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- Read-only topics, headlines and thumbnails for other apps (launcher feed contract v1) -->
         <provider
             android:name=".provider.FeedProvider"

@@ -2,8 +2,8 @@
 
 Branch `launcher-feed` (from `5676895`, PocketNews 1.2.0). Not merged, not pushed.
 Status: **DONE_WITH_CONCERNS**. The contract is implemented, documented and green on the JVM and
-in lint. The device checks are **PENDING-DEVICE** (the phone was unreachable), and two platform
-behaviours (below) affect how the owner installs builds.
+in lint. The device checks are **PENDING-DEVICE** (the phone was unreachable). Review fix round 1
+is at the end; where it changes something described earlier, that place is marked.
 
 ## Commits
 
@@ -71,7 +71,7 @@ data needs an app that holds `READ_FEED`: PocketLauncher's News tab, or a small 
 - **`topic`:** matched case-insensitively. Empty or `all` also mean All. A hidden or unknown topic
   returns no rows rather than an error.
 - **`limit`:** defaults to 100 and is capped at 500. A non-positive or non-numeric value gets the
-  default.
+  default. *(Fix round 1: now parsed as a long, so any whole number above 500 means 500.)*
 - **Filtering:** the provider reads the cache, the custom feeds and the settings itself, and
   filters with `FeedSelection.headlines`.
   - The filter mirrors `NewsRepository.feed` (the *All* tab) instead of collecting that flow. When
@@ -89,10 +89,11 @@ data needs an app that holds `READ_FEED`: PocketLauncher's News tab, or a small 
     cache are used and an image the app already shows needs no download.
   - Scaled so the shorter side is 256 px (never enlarged), saved as WebP at quality 80 in
     `cacheDir/feed_thumbnails`, and pruned after 4 days (checked at most every 6 h).
-  - At most 4 downloads run at a time, with one per id. `openFile` waits for the thumbnail, up to
-    30 s; a failure gives `FileNotFoundException`.
+  - At most 4 downloads run at a time, with one per id. *(Fix round 1: `openFile` no longer waits;
+    see below. Size cap and failure memory added too.)*
 - **Permission on `call()`:** the manifest `android:permission` doesn't cover `call()`, so the
-  provider checks `READ_FEED` itself and throws `SecurityException`.
+  provider checks `READ_FEED` itself and throws `SecurityException`. *(Fix round 1: it checks the
+  build's own name.)*
 - **`refresh`:**
   - Same rule as `refreshIfStale` (more than 15 minutes old). The staleness read is local, and
     `refreshAll()` is started on the main thread, like the app's own refreshes, so its
@@ -121,7 +122,8 @@ data needs an app that holds `READ_FEED`: PocketLauncher's News tab, or a small 
     makes `setPackage` intents work.
   - A background instance is reused through `onNewIntent`. Back uses the platform default, which
     finishes a non-launcher root activity, so the predictive back-to-home animation is kept.
-  - Only http/https `link`s are opened. Extras are read defensively.
+  - Only http/https `link`s are opened. Extras are read defensively. *(Fix round 1: only the
+    article's own link, and only the headline cache is consulted.)*
   - PocketNews's *Open articles in browser* setting is not applied, because §6.9 says the tap
     opens the reader.
 - **Strings:** the permission has a label and description in English, Greek and French.
@@ -163,7 +165,8 @@ The brief's other points:
 
 ## Concerns and gaps
 
-1. **Debug and release can't be installed side by side once both are 1.3.0+.**
+1. **Debug and release can't be installed side by side once both are 1.3.0+.** *(Resolved in fix
+   round 1: the debug build has its own permission name.)*
    - Android refuses to install an app that declares a permission already declared by an app with
      a different signing key (`INSTALL_FAILED_DUPLICATE_PERMISSION`), for any protection level.
    - Debug and release declare the same fixed name, `com.pocketnews.permission.READ_FEED`, as the
@@ -188,3 +191,58 @@ The brief's other points:
 5. **More process starts.** A launcher query now starts PocketNews's process when it isn't
    running, and `Application.onCreate` does what it always did there: catalogue migration and
    retrying pending saved-article downloads. That is unchanged code, but it now runs more often.
+
+## Fix round 1 (review findings)
+
+The review passed the contract and raised the findings below. All of them are fixed on
+`launcher-feed`.
+
+| Commit | Finding | Fix |
+| --- | --- | --- |
+| `1d0507b` | 2 (owner decision): debug and release can't install side by side | Release keeps `com.pocketnews.permission.READ_FEED`. Debug declares and enforces `com.pocketnews.debug.permission.READ_FEED`, via the manifest placeholder `feedPermission` plus `BuildConfig.FEED_PERMISSION` per build type. `call()` checks `BuildConfig.FEED_PERMISSION`. Both merged manifests were checked: `<permission>` and the provider's `android:permission` carry each build's own name. |
+| `6cc5617` | 1 (Important): `openFile` holds a binder thread up to 30 s | A cached thumbnail is still returned as its file. On a miss, `openFile` does one local cache read for the image URL, then returns a `createReliablePipe()` read end at once. The app's `appScope` renders and writes the pipe, or calls `closeWithError`, so the client's read fails with an `IOException`. Failed images are remembered for 15 minutes per (id, image URL) in `FailureMemory`, which is bounded to 1,000 entries; during that time `openFile` throws `FileNotFoundException` straight away. A changed image URL is tried afresh. |
+| `6cc5617` | 5: only the shorter side was capped | `thumbnailGeometry` centre-crops to at most 2:1, then scales so the shorter side is ≤ 256 px and the longer side ≤ 512 px. Images are never enlarged. |
+| `7d8cf69` | 3: `ReaderActivity` could reveal whether a URL is saved | The link opens only when `NewsRepository.articleId(link) == article_id` (`fallbackLink`); otherwise the activity just finishes. The suggested check alone still let a caller tell a saved URL (reader opens) from an unsaved one (Custom Tab opens). So the activity now also looks ids up in the headline cache only, never in the saved list, which is §6.9's wording ("gone from the cache"). The one cost: a saved story that has dropped out of the headline cache opens in Custom Tabs instead of the offline reader. |
+| `7d8cf69` | 4: reader view models pile up on `onNewIntent` | `onNewIntent` clears the activity's `ViewModelStore` before showing the next article. The activity's own store survives rotation, so the open article isn't reloaded then. |
+| `2f83a93` | 6: one error ended the change notices for good | The merged flow now uses `retryWhen`: it logs, waits 1 s, doubling to at most 60 s (`noticeRetryDelayMs`), sends one notice for anything missed, and starts again. |
+| `f749b27` | 7: `parseLimit` wasn't uniform | Parsed with `toLongOrNull`. Any whole number above 500 means 500. Anything else (missing, empty, zero, negative, not a whole number, too long for a long) means 100. |
+| `5b3d27b` | Docs | The contract doc and README now cover both permission names, the side-by-side install, the non-blocking thumbnails (pipe, error on failure, 15-minute failure memory, size cap), the `limit` rule, the reader's link rule and cache-only lookup, and the notice restart. |
+
+### Verification after the fixes
+
+`./gradlew testDebugUnitTest assembleDebug lintDebug`: **BUILD SUCCESSFUL**.
+
+- **Tests:** 37 in all; 35 pass and 2 are skipped (the existing live-feed tests). New or changed:
+  - `ThumbnailPolicyTest` (10): crop and scale math for landscape, portrait, panorama, tall,
+    small, square and exactly 2:1 images, plus a sweep of sizes that must stay within bounds; the
+    failure memory's expiry, forgetting, and bound.
+  - `FeedChangeNotifierTest` (1): the backoff steps.
+  - `FeedContractTest` (now 10): the debug permission name; `BuildConfig.FEED_PERMISSION` matching
+    the build; the `limit` edge cases; `fallbackLink` (the article's own link, tracking
+    parameters, other links, a missing id or link, non-web schemes).
+- **assembleDebug:** no Kotlin warnings.
+- **lintDebug:** 0 errors, 10 warnings, the same 10 as on `main`. The 11 old errors stay in the
+  baseline.
+
+### Self-review of the fixes against §6.9
+
+- **Permission (deliberate deviation):** for the release build, §6.9's name is unchanged. The
+  debug build's different name departs from §6.9's single name, by the controller's ruling. The
+  launcher must request both names (shown in the contract doc).
+- **Everything else in §6.9 is unchanged:** paths, columns, parameters, calls, keys, the action
+  and its extras.
+- **Thumbnails:** still served via `openFile`, still small WebP, still fetched and cached on
+  request. What changed is the delivery (a pipe on a miss) and the error a client sees: an
+  `IOException` while reading, instead of `FileNotFoundException` from `openFile`.
+- **Reader:** "if the id is gone from the cache, open `link`" still holds. The link must now
+  belong to that id. A client that passes the `link` from the same headline row is unaffected.
+- **Threading:** `query` never touches the network. `openFile` now does only one local read on
+  the binder thread.
+
+### Still open
+
+- **Device checks:** still PENDING-DEVICE. On a phone, check that a thumbnail list streams in
+  without stalling `query`/`call`. The adb shell still can't hold either permission.
+- **Install order** and **background refreshes** (concerns 2 and 3) are unchanged.
+- **Launcher side:** PocketLauncher has to add `<uses-permission>` for
+  `com.pocketnews.debug.permission.READ_FEED` alongside the release name.

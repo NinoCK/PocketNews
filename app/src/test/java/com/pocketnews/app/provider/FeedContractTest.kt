@@ -1,6 +1,7 @@
 package com.pocketnews.app.provider
 
 import com.pocketnews.app.BuildConfig
+import com.pocketnews.app.data.NewsRepository
 import com.pocketnews.app.data.model.Category
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -114,5 +115,18 @@ class FeedContractTest {
         assertNull(webLinkOrNull("file:///sdcard/a.html"))
         assertNull(webLinkOrNull("content://com.pocketnews.app.feed/topics"))
         assertNull(webLinkOrNull("https://example.com/a b"))
+    }
+
+    @Test fun readerOpensOnlyTheArticlesOwnLink() {
+        val link = "https://example.com/news/story-1"
+        val id = NewsRepository.articleId(link)
+        assertEquals(link, fallbackLink(id, link) { NewsRepository.articleId(it) })
+        assertEquals(link, fallbackLink(id, "  $link ") { NewsRepository.articleId(it) })
+        // The same story with tracking parameters has the same id.
+        assertEquals("$link?utm_source=x", fallbackLink(id, "$link?utm_source=x") { NewsRepository.articleId(it) })
+        assertNull(fallbackLink(id, "https://example.com/news/other") { NewsRepository.articleId(it) })
+        assertNull(fallbackLink(null, link) { NewsRepository.articleId(it) })
+        assertNull(fallbackLink(id, null) { NewsRepository.articleId(it) })
+        assertNull(fallbackLink(NewsRepository.articleId("javascript:alert(1)"), "javascript:alert(1)") { NewsRepository.articleId(it) })
     }
 }

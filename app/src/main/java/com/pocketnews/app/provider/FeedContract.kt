@@ -145,3 +145,13 @@ fun webLinkOrNull(value: String?): String? {
     }
     return v.takeIf { rest.isNotEmpty() && rest[0] != '/' && v.none(Char::isWhitespace) }
 }
+
+/**
+ * The link `ReaderActivity` may open in Custom Tabs when [articleId] isn't cached: only a web link
+ * whose own article id is [articleId]. An app can't make PocketNews open some other address, and
+ * pairing a probed id with a link of its choosing tells it nothing.
+ */
+fun fallbackLink(articleId: String?, link: String?, idOf: (String) -> String): String? {
+    if (articleId == null) return null
+    return webLinkOrNull(link)?.takeIf { idOf(it) == articleId }
+}

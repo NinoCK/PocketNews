@@ -27,10 +27,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.pocketnews.app.data.NewsRepository
 import com.pocketnews.app.data.settings.ThemeMode
 import com.pocketnews.app.provider.FeedContract
 import com.pocketnews.app.provider.isArticleId
-import com.pocketnews.app.provider.webLinkOrNull
+import com.pocketnews.app.provider.fallbackLink
 import com.pocketnews.app.ui.navigation.LocalSnackbarHost
 import com.pocketnews.app.ui.reader.ReaderScreen
 import com.pocketnews.app.ui.theme.PocketNewsTheme
@@ -41,7 +42,11 @@ import kotlinx.coroutines.launch
  * Reader-only screen for other apps (launcher feed contract v1): [FeedContract.ACTION_OPEN_ARTICLE]
  * with the extras [FeedContract.EXTRA_ARTICLE_ID] and [FeedContract.EXTRA_LINK] shows the existing
  * reader for that article, in a task of its own that stays out of recents. Back finishes it, which
- * returns to the app that opened it. When the id is no longer cached, the link opens in Custom Tabs.
+ * returns to the app that opened it. When the id is no longer in the headline cache, the link opens
+ * in Custom Tabs, but only if it is that article's own link.
+ *
+ * Only the headline cache is consulted, never the saved list, so another app can't tell from what
+ * opens whether a story is saved.
  *
  * Deliberately not [MainActivity]: that one is singleTask, so the reader would open on top of
  * whatever PocketNews last showed and Back would go there.
@@ -88,8 +93,10 @@ class ReaderActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        // A reader left in the background is reused for the next article.
+        // A reader left in the background is reused for the next article; drop the last one's
+        // view model so they don't pile up.
         articleId = null
+        viewModelStore.clear()
         open(intent)
     }
 
@@ -102,9 +109,10 @@ class ReaderActivity : ComponentActivity() {
         // Extras come from another app: read them defensively.
         val id = runCatching { intent.getStringExtra(FeedContract.EXTRA_ARTICLE_ID) }.getOrNull()
             ?.trim()?.takeIf(::isArticleId)
-        val link = webLinkOrNull(runCatching { intent.getStringExtra(FeedContract.EXTRA_LINK) }.getOrNull())
+        val extraLink = runCatching { intent.getStringExtra(FeedContract.EXTRA_LINK) }.getOrNull()
+        val link = fallbackLink(id, extraLink) { NewsRepository.articleId(it) }
         lifecycleScope.launch {
-            val cached = id != null && appContainer.repository.findArticle(id) != null
+            val cached = id != null && appContainer.database.feedDao().get(id) != null
             when {
                 cached -> articleId = id
                 link != null -> {

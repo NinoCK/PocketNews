@@ -68,6 +68,12 @@ android {
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
     }
+
+    lint {
+        // Lint errors that predate 1.3.0 (Compose's LocalContext resource checks in existing
+        // screens). New errors still fail the build; warnings are reported as usual.
+        baseline = file("lint-baseline.xml")
+    }
 }
 
 kotlin {

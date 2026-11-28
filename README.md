@@ -35,7 +35,8 @@ Updates install over earlier versions without losing saved stories.
 - Images recovered from the article page when a feed has none, pull-to-refresh with the Expressive
   loading indicator, wavy progress while fetching, day-grouped headlines with sticky headers.
 - **Headlines for your launcher:** PocketLauncher (or any app holding
-  `com.pocketnews.permission.READ_FEED`) can show your topics and headlines with their images, ask
+  `com.pocketnews.permission.READ_FEED`, or `com.pocketnews.debug.permission.READ_FEED` for the
+  debug build) can show your topics and headlines with their images, ask
   PocketNews to refresh, save stories, and open them in PocketNews's reader. Saved stories and
   notes are never shared. The contract is described in
   [docs/contracts/pocketnews-feed.md](docs/contracts/pocketnews-feed.md).
@@ -69,9 +70,9 @@ Requirements: JDK 17+, Android SDK (platform 37.2 is downloaded automatically by
 .\gradlew.bat testDebugUnitTest -Plive=true   # also checks every built-in feed over the network
 ```
 
-Since 1.3.0 both builds declare the `READ_FEED` permission. Android won't install a second app that
-declares a permission already declared by an app with a different signing key, so a debug build
-and a 1.3.0+ release can only be installed side by side when they are signed with the same key.
+Debug and release builds install side by side. Each declares its own launcher-feed permission:
+`com.pocketnews.permission.READ_FEED` in release, `com.pocketnews.debug.permission.READ_FEED` in
+debug. Android won't install two apps that declare the same permission with different signing keys.
 
 Stack: Kotlin 2.4, AGP 9.5, Compose BOM 2026.11 (Material 3 1.5 Expressive), Navigation Compose,
 Room, DataStore, OkHttp, jsoup, Coil 3.

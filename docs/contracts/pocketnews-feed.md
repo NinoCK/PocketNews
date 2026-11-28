@@ -12,7 +12,7 @@ Only public data is shared: topics and headlines. Saved articles and notes are n
 | What | Value |
 | --- | --- |
 | Contract version | `1` (from the `info` call) |
-| Permission | `com.pocketnews.permission.READ_FEED`, `protectionLevel="normal"`, declared by PocketNews |
+| Permission | `com.pocketnews.permission.READ_FEED` (release), `com.pocketnews.debug.permission.READ_FEED` (debug); `protectionLevel="normal"`, declared by PocketNews |
 | Authority | the PocketNews package name + `.feed`: `com.pocketnews.app.feed` (release), `com.pocketnews.app.debug.feed` (debug) |
 | Topics | `content://<authority>/topics` |
 | Headlines | `content://<authority>/headlines?topic=<id>&limit=<n>` |
@@ -23,10 +23,26 @@ Only public data is shared: topics and headlines. Saved articles and notes are n
 
 ## Permission
 
-The client declares `<uses-permission android:name="com.pocketnews.permission.READ_FEED" />`.
+Each build declares and enforces its own name:
+
+| Build | Package | Permission |
+| --- | --- | --- |
+| release | `com.pocketnews.app` | `com.pocketnews.permission.READ_FEED` |
+| debug | `com.pocketnews.app.debug` | `com.pocketnews.debug.permission.READ_FEED` |
+
+Android refuses to install an app that declares a permission already declared by an app with a
+different signing key (`INSTALL_FAILED_DUPLICATE_PERMISSION`). Separate names let a debug and a
+release PocketNews install side by side. A client that works with both requests both:
+
+```xml
+<uses-permission android:name="com.pocketnews.permission.READ_FEED" />
+<uses-permission android:name="com.pocketnews.debug.permission.READ_FEED" />
+```
+
 It is a normal permission, so it is granted at install time with no prompt. It guards every part
 of the contract: `query` and `openFile` through the provider's `android:permission`, and `call`
-by an explicit check (`SecurityException` without it). `getType` is open, as on every provider.
+by an explicit check of the same name (`SecurityException` without it). `getType` is open, as on
+every provider.
 
 Why not signature-level: each Pocket app is signed with its own key, and forks will be signed by
 others.
@@ -63,8 +79,8 @@ Parameters:
 
 - `topic`: a topic `id` (case-insensitive). Left out, empty or `all` means All. A topic that is
   switched off, or an id PocketNews doesn't know, returns no rows.
-- `limit`: the most rows to return, 1 to 500. Left out, not a positive number, or too large for an
-  int means 100; larger values are capped at 500.
+- `limit`: the most rows to return, 1 to 500. Any whole number above 500 counts as 500. Anything
+  else (left out, empty, zero, negative, not a whole number) means 100.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
@@ -88,13 +104,20 @@ The cursor's notification URI is the headlines URI (without parameters). MIME ty
 Open with `ContentResolver.openInputStream`, `openFileDescriptor(uri, "r")` or
 `ImageDecoder.createSource(resolver, uri)`. Only mode `"r"` is accepted. MIME type `image/webp`.
 
-- A WebP image whose shorter side is 256 px (smaller originals are not enlarged).
+- A WebP image, centre-cropped to at most 2:1, with the shorter side at most 256 px and the longer
+  side at most 512 px. Smaller originals are not enlarged.
 - Made on first request: PocketNews downloads the story's image through its own image loader (its
   HTTP client and image disk cache), scales it, and keeps the result in its cache directory for
   about four days. This is how the client shows images without the network permission.
-- The call blocks while that happens (up to 30 s), so open thumbnails off the main thread.
-- `FileNotFoundException` when the id is not a cached headline, the headline has no image, or the
-  image can't be fetched or decoded. Ids that are not 1–64 lowercase hex characters never match.
+- A thumbnail made earlier comes back as a file. Otherwise `openFile` returns at once with a pipe
+  that PocketNews fills when the image is ready, so reading it can take a while (each image gets
+  up to 30 s, and at most four are made at once); read thumbnails off the main thread. If the image can't be made, the pipe is closed with
+  an error, and the read fails with an `IOException`.
+- An image that couldn't be fetched or decoded isn't tried again for 15 minutes. Meanwhile
+  `openFile` throws `FileNotFoundException` straight away.
+- `openFile` also throws `FileNotFoundException` straight away when the id is not a cached
+  headline or the headline has no image. Ids that are not 1–64 lowercase hex characters never
+  match.
 
 ## Calls
 
@@ -138,7 +161,9 @@ parameters) when:
   for a story, a feed added or removed, the cache cleared;
 - PocketNews's language changes (topic labels; the topics URI is notified too).
 
-Bursts are merged: at most one notice every half second. Register a `ContentObserver` on the
+Bursts are merged: at most one notice every half second. If watching for changes fails inside
+PocketNews, it starts again after a pause (1 s, doubling up to a minute) and sends one notice for
+anything missed. Register a `ContentObserver` on the
 headlines URI; `notifyForDescendants` may be either value. The notices come from PocketNews's
 process, so they only arrive while that process is running (it starts when the provider is used).
 
@@ -161,8 +186,12 @@ context.startActivity(
   arrow) finishes it, which returns to the caller.
 - If a reader was left in the background (for example the user pressed Home), the next article
   reuses it.
-- When `article_id` is no longer cached (a refresh can drop old stories), `link` opens in Custom
-  Tabs instead. Only `http`/`https` links are opened. With neither, the activity just closes.
+- Only PocketNews's headline cache is consulted, never its saved list, so what opens tells the
+  caller nothing about saved stories.
+- When `article_id` is no longer in the cache (a refresh can drop old stories), `link` opens in
+  Custom Tabs instead. That happens only when it is an `http`/`https` link whose own article id is
+  `article_id`, which the link from the same headline row always is. Otherwise the activity just
+  closes.
 - PocketNews's own *Open articles in browser* setting does not apply here: the launcher's tap
   always opens the reader.
 
@@ -177,16 +206,13 @@ later version only adds things; anything that removes or changes a name gets a n
 - **Presence:** PocketLauncher names both packages in `<queries>` and checks with
   `PackageManager.resolveContentProvider(authority, 0)`.
 - **Install order:** Android grants a normal permission when the requesting app is installed or
-  updated. If the client was installed before any PocketNews 1.3.0+, check
-  `checkSelfPermission(READ_FEED)`: it may need an update or reinstall to receive it.
-- **Debug and release side by side:** both builds declare the same permission name. Android refuses
-  to install a second app that declares a permission already declared by an app with a different
-  signing key (`INSTALL_FAILED_DUPLICATE_PERMISSION`), so a debug and a release PocketNews 1.3.0+
-  can only be installed together when signed with the same key.
+  updated. If the client was installed before any PocketNews 1.3.0+, check `checkSelfPermission`
+  with the name for the PocketNews build it talks to: it may need an update or reinstall to
+  receive it.
 - **Keeping a refresh alive:** PocketNews has no foreground service. A refresh started with
   `refresh` runs in its process; holding a `ContentProviderClient` for the authority while the
   News tab is visible keeps that process at the client's priority (and out of the cached-app
   freezer) until the refresh ends.
-- **adb:** the shell user cannot hold `READ_FEED`, so `adb shell content query` and
+- **adb:** the shell user cannot hold either permission, so `adb shell content query` and
   `adb shell content call` against the provider are refused with a permission denial; that is the
   guard working. Check data from an app that holds the permission.

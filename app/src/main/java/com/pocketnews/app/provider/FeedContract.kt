@@ -124,9 +124,13 @@ sealed interface TopicFilter {
     }
 }
 
-/** The `limit` parameter: a positive number, at most [FeedContract.MAX_LIMIT]; anything else means the default. */
+/**
+ * The `limit` parameter: a positive whole number, where anything above [FeedContract.MAX_LIMIT]
+ * counts as the maximum; anything else (missing, zero, negative, not a number) means the default.
+ */
 fun parseLimit(value: String?): Int =
-    value?.trim()?.toIntOrNull()?.takeIf { it > 0 }?.coerceAtMost(FeedContract.MAX_LIMIT) ?: FeedContract.DEFAULT_LIMIT
+    value?.trim()?.toLongOrNull()?.takeIf { it > 0 }?.coerceAtMost(FeedContract.MAX_LIMIT.toLong())?.toInt()
+        ?: FeedContract.DEFAULT_LIMIT
 
 /**
  * Article ids are lowercase hex (a SHA-256 prefix of the link). Checking the shape keeps ids that

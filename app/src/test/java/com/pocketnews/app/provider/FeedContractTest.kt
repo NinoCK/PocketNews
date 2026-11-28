@@ -98,8 +98,15 @@ class FeedContractTest {
         assertEquals(FeedContract.DEFAULT_LIMIT, parseLimit("-5"))
         assertEquals(1, parseLimit("1"))
         assertEquals(30, parseLimit(" 30 "))
+        assertEquals(FeedContract.MAX_LIMIT, parseLimit("500"))
+        assertEquals(FeedContract.MAX_LIMIT, parseLimit("501"))
         assertEquals(FeedContract.MAX_LIMIT, parseLimit("100000"))
-        assertEquals(FeedContract.DEFAULT_LIMIT, parseLimit("99999999999"))
+        // Too big for an int is still just "over 500"; too big for a long isn't a number.
+        assertEquals(FeedContract.MAX_LIMIT, parseLimit("99999999999"))
+        assertEquals(FeedContract.MAX_LIMIT, parseLimit(Long.MAX_VALUE.toString()))
+        assertEquals(FeedContract.DEFAULT_LIMIT, parseLimit("99999999999999999999"))
+        assertEquals(FeedContract.DEFAULT_LIMIT, parseLimit("-99999999999"))
+        assertEquals(FeedContract.DEFAULT_LIMIT, parseLimit("12.5"))
     }
 
     @Test fun onlyWebLinksAreOpened() {

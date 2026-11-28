@@ -5,9 +5,11 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Launcher feed contract v1 (docs/contracts/pocketnews-feed.md): lets other apps, such as
-         PocketLauncher, read topics and headlines. Saved articles and notes are never shared. -->
+         PocketLauncher, read topics and headlines. Saved articles and notes are never shared.
+         com.pocketnews.permission.READ_FEED in release, com.pocketnews.debug.permission.READ_FEED
+         in debug (set in app/build.gradle.kts). -->
     <permission
-        android:name="com.pocketnews.permission.READ_FEED"
+        android:name="${feedPermission}"
         android:description="@string/permission_read_feed_description"
         android:label="@string/permission_read_feed_label"
         android:protectionLevel="normal" />
@@ -65,7 +67,7 @@
             android:name=".provider.FeedProvider"
             android:authorities="${applicationId}.feed"
             android:exported="true"
-            android:permission="com.pocketnews.permission.READ_FEED" />
+            android:permission="${feedPermission}" />
     </application>
 
     <queries>

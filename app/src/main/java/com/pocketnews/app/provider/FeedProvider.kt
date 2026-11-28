@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import com.pocketnews.app.AppContainer
+import com.pocketnews.app.BuildConfig
 import com.pocketnews.app.appContainer
 import com.pocketnews.app.data.feed.SourceCatalog
 import kotlinx.coroutines.Dispatchers
@@ -23,7 +24,7 @@ import java.io.IOException
 
 /**
  * Read-only view of PocketNews's topics and headlines for other apps, guarded by
- * [FeedContract.PERMISSION_READ_FEED]: the launcher feed contract v1 (PocketLauncher spec §6.9,
+ * [BuildConfig.FEED_PERMISSION]: the launcher feed contract v1 (PocketLauncher spec §6.9,
  * `docs/contracts/pocketnews-feed.md`). Saved articles and notes are never exposed.
  *
  * Database and settings reads run on [Dispatchers.IO], not on the calling thread. Queries only read
@@ -118,9 +119,10 @@ class FeedProvider : ContentProvider() {
 
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         val ctx = context ?: return null
-        // Unlike query and openFile, call() is not covered by the manifest permission.
-        if (ctx.checkCallingOrSelfPermission(FeedContract.PERMISSION_READ_FEED) != PackageManager.PERMISSION_GRANTED) {
-            throw SecurityException("$method requires ${FeedContract.PERMISSION_READ_FEED}")
+        // Unlike query and openFile, call() is not covered by the manifest permission. The name is
+        // this build's own (debug builds use their own, see FeedContract.PERMISSION_READ_FEED).
+        if (ctx.checkCallingOrSelfPermission(BuildConfig.FEED_PERMISSION) != PackageManager.PERMISSION_GRANTED) {
+            throw SecurityException("$method requires ${BuildConfig.FEED_PERMISSION}")
         }
         return when (method) {
             FeedContract.METHOD_INFO -> io { info() }

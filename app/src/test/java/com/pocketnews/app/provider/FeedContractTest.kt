@@ -1,5 +1,6 @@
 package com.pocketnews.app.provider
 
+import com.pocketnews.app.BuildConfig
 import com.pocketnews.app.data.model.Category
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,6 +14,7 @@ class FeedContractTest {
     @Test fun namesMatchTheSpec() {
         assertEquals(1, FeedContract.VERSION)
         assertEquals("com.pocketnews.permission.READ_FEED", FeedContract.PERMISSION_READ_FEED)
+        assertEquals("com.pocketnews.debug.permission.READ_FEED", FeedContract.PERMISSION_READ_FEED_DEBUG)
         assertEquals("com.pocketnews.app.feed", FeedContract.authority("com.pocketnews.app"))
         assertEquals("com.pocketnews.app.debug.feed", FeedContract.authority("com.pocketnews.app.debug"))
         assertEquals(listOf("id", "label", "position"), FeedContract.Topics.COLUMNS)
@@ -32,6 +34,12 @@ class FeedContractTest {
         assertEquals("article_id", FeedContract.EXTRA_ARTICLE_ID)
         assertEquals("link", FeedContract.EXTRA_LINK)
         assertEquals(15 * 60 * 1000L, FeedContract.REFRESH_STALE_AFTER_MS)
+    }
+
+    /** The provider's call() check and the manifest use the build's own name (debug has its own). */
+    @Test fun eachBuildEnforcesItsOwnPermissionName() {
+        val expected = if (BuildConfig.DEBUG) FeedContract.PERMISSION_READ_FEED_DEBUG else FeedContract.PERMISSION_READ_FEED
+        assertEquals(expected, BuildConfig.FEED_PERMISSION)
     }
 
     @Test fun matchesTheThreePaths() {

@@ -15,8 +15,14 @@ object FeedContract {
     /** The authority is the application id plus this suffix, so debug and release don't collide. */
     const val AUTHORITY_SUFFIX = ".feed"
 
-    /** Normal-level permission that guards the provider and its calls. */
+    /**
+     * Normal-level permission that guards the provider and its calls (release builds). Debug
+     * builds declare and enforce [PERMISSION_READ_FEED_DEBUG] instead: Android refuses to install
+     * two apps that declare the same permission with different signing keys, and debug and release
+     * must install side by side. The build's own name is `BuildConfig.FEED_PERMISSION`.
+     */
     const val PERMISSION_READ_FEED = "com.pocketnews.permission.READ_FEED"
+    const val PERMISSION_READ_FEED_DEBUG = "com.pocketnews.debug.permission.READ_FEED"
 
     // ── Paths ───────────────────────────────────────────────────────────────
     const val PATH_TOPICS = "topics"

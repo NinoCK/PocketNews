@@ -7,6 +7,11 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Launcher feed permission (docs/contracts/pocketnews-feed.md). Debug declares its own name:
+// Android won't install two apps declaring one permission with different signing keys.
+val feedPermission = "com.pocketnews.permission.READ_FEED"
+val feedPermissionDebug = "com.pocketnews.debug.permission.READ_FEED"
+
 // Release signing credentials live outside version control in keystore.properties
 val keystoreProps = Properties().apply {
     val f = rootProject.file("keystore.properties")
@@ -25,6 +30,8 @@ android {
         targetSdk = 36
         versionCode = 5
         versionName = "1.3.0"
+        manifestPlaceholders["feedPermission"] = feedPermission
+        buildConfigField("String", "FEED_PERMISSION", "\"$feedPermission\"")
     }
 
     signingConfigs {
@@ -47,6 +54,8 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+            manifestPlaceholders["feedPermission"] = feedPermissionDebug
+            buildConfigField("String", "FEED_PERMISSION", "\"$feedPermissionDebug\"")
         }
     }
 

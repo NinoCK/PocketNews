@@ -1,17 +1,23 @@
 package com.pocketnews.app.provider
 
+import android.annotation.SuppressLint
+import android.app.LocaleManager
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import com.pocketnews.app.AppContainer
 import com.pocketnews.app.BuildConfig
+import com.pocketnews.app.R
 import com.pocketnews.app.appContainer
 import com.pocketnews.app.data.feed.SourceCatalog
 import kotlinx.coroutines.Dispatchers
@@ -25,8 +31,9 @@ import java.io.IOException
 
 /**
  * Read-only view of PocketNews's topics and headlines for other apps, guarded by
- * [BuildConfig.FEED_PERMISSION]: the launcher feed contract v1 (PocketLauncher spec §6.9,
- * `docs/contracts/pocketnews-feed.md`). Saved articles and notes are never exposed.
+ * [BuildConfig.FEED_PERMISSION]: the launcher feed contract v2 (PocketLauncher spec §6.9,
+ * `docs/contracts/pocketnews-feed.md`), and v1 for clients that don't ask for v2 (the `contract`
+ * parameter). Saved articles and notes are never exposed.
  *
  * Database and settings reads run on [Dispatchers.IO], not on the calling thread. Queries only read
  * the local cache; the network is used only by `refresh` (in the background) and by thumbnails.
@@ -55,11 +62,19 @@ class FeedProvider : ContentProvider() {
         sortOrder: String?,
     ): Cursor? {
         val ctx = context ?: return null
+        val version = parseContract(uri.getQueryParameter(FeedContract.PARAM_CONTRACT))
         return when (FeedPath.match(uri.pathSegments)) {
             FeedPath.Topics -> {
                 val columns = FeedSelection.projection(projection, FeedContract.Topics.COLUMNS)
+                // The labels the app shows: in its own language, which may be a per-app one.
+                val res = uiResources(ctx)
                 val rows = io {
-                    FeedSelection.topics(container.settings.visibleCategories.first()) { ctx.getString(it.label) }
+                    val visible = container.settings.visibleCategories.first()
+                    if (version >= 2) {
+                        FeedSelection.tabs(visible, res.getString(R.string.cat_all)) { res.getString(it.label) }
+                    } else {
+                        FeedSelection.topics(visible) { res.getString(it.label) }
+                    }
                 }
                 MatrixCursor(columns.toTypedArray(), rows.size).apply {
                     rows.forEach { row -> addRow(columns.map(row::value)) }
@@ -67,10 +82,11 @@ class FeedProvider : ContentProvider() {
                 }
             }
             FeedPath.Headlines -> {
-                val columns = FeedSelection.projection(projection, FeedContract.Headlines.COLUMNS)
+                val available = if (version >= 2) FeedContract.Headlines.COLUMNS_V2 else FeedContract.Headlines.COLUMNS
+                val columns = FeedSelection.projection(projection, available)
                 val topic = TopicFilter.parse(uri.getQueryParameter(FeedContract.PARAM_TOPIC))
                 val limit = parseLimit(uri.getQueryParameter(FeedContract.PARAM_LIMIT))
-                val rows = io { headlines(topic, limit) }
+                val rows = io { headlines(topic, limit, version) }
                 MatrixCursor(columns.toTypedArray(), rows.size).apply {
                     rows.forEach { row -> addRow(columns.map(row::value)) }
                     setNotificationUri(ctx.contentResolver, container.feedNotifier.headlinesUri)
@@ -80,21 +96,47 @@ class FeedProvider : ContentProvider() {
         }
     }
 
-    private suspend fun headlines(topic: TopicFilter, limit: Int): List<HeadlineRow> {
+    private suspend fun headlines(topic: TopicFilter, limit: Int, version: Int): List<HeadlineRow> {
         if (topic is TopicFilter.Unknown) return emptyList()
         val db = container.database
         val items = db.feedDao().observeAll().first()
         val sources = FeedSelection.sourcesById(SourceCatalog.byId, db.customSourceDao().observeAll().first())
-        return FeedSelection.headlines(items, sources, choices(), topic, limit)
+        return if (version >= 2) {
+            FeedSelection.tabHeadlines(items, sources, choices(), topic, limit)
+        } else {
+            FeedSelection.headlines(items, sources, choices(), topic, limit)
+        }
     }
 
     private suspend fun choices(): FeedChoices {
         val settings = container.settings
+        val languages = settings.followedLanguages.first()
         return FeedChoices(
             enabledSourceIds = settings.enabledSourceIds.first(),
-            languages = settings.followedLanguages.first(),
+            languages = languages,
             categories = settings.visibleCategories.first(),
+            language = FeedSelection.languageFilter(settings.feedLanguage.first(), languages),
         )
+    }
+
+    /**
+     * The resources of PocketNews's own UI: in its per-app language when one is set (Settings ›
+     * App language, Android 13+), else the system's, as its screens are. Asked of [LocaleManager]
+     * on every call rather than taken from the process, so a language just chosen is used at once.
+     *
+     * AppBundleLocaleChanges: this changes no language, it reads the strings of the one the user
+     * picked; PocketNews ships as APKs holding all three translations (`localeFilters`).
+     */
+    @SuppressLint("AppBundleLocaleChanges")
+    private fun uiResources(ctx: Context): Resources {
+        val appLocales = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            runCatching { ctx.getSystemService(LocaleManager::class.java)?.applicationLocales }.getOrNull()
+        } else {
+            null
+        }
+        if (appLocales == null || appLocales.isEmpty) return ctx.resources
+        val config = Configuration(ctx.resources.configuration).apply { setLocales(appLocales) }
+        return ctx.createConfigurationContext(config).resources
     }
 
     override fun getType(uri: Uri): String? = when (FeedPath.match(uri.pathSegments)) {
@@ -164,6 +206,10 @@ class FeedProvider : ContentProvider() {
             FeedContract.KEY_REFRESHING,
             container.repository.refreshState.value.running || refreshJob?.isActive == true,
         )
+        val ctx = context
+        if (ctx != null) {
+            putString(FeedContract.KEY_UI_LOCALE, FeedSelection.uiLanguage(uiResources(ctx).configuration.locales.toLanguageTags()))
+        }
     }
 
     /**

@@ -188,6 +188,8 @@ fun SettingsScreen(onBack: () -> Unit) {
                                 current = tag
                                 localeManager?.applicationLocales =
                                     if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
+                                // The launcher's tabs show PocketNews's labels: tell it they changed.
+                                container.feedNotifier.topicsChanged()
                             },
                         )
                     }

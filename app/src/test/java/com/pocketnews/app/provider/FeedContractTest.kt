@@ -13,7 +13,7 @@ class FeedContractTest {
 
     /** These strings are what PocketLauncher uses (spec §6.9); a rename here breaks it. */
     @Test fun namesMatchTheSpec() {
-        assertEquals(1, FeedContract.VERSION)
+        assertEquals(2, FeedContract.VERSION)
         assertEquals("com.pocketnews.permission.READ_FEED", FeedContract.PERMISSION_READ_FEED)
         assertEquals("com.pocketnews.debug.permission.READ_FEED", FeedContract.PERMISSION_READ_FEED_DEBUG)
         assertEquals("com.pocketnews.app.feed", FeedContract.authority("com.pocketnews.app"))
@@ -35,6 +35,38 @@ class FeedContractTest {
         assertEquals("article_id", FeedContract.EXTRA_ARTICLE_ID)
         assertEquals("link", FeedContract.EXTRA_LINK)
         assertEquals(15 * 60 * 1000L, FeedContract.REFRESH_STALE_AFTER_MS)
+    }
+
+    /** Version 2's additions: a version 1 client never meets them unless it asks with `contract`. */
+    @Test fun versionTwoNames() {
+        assertEquals("contract", FeedContract.PARAM_CONTRACT)
+        assertEquals("ALL", FeedContract.Topics.ALL_ID)
+        assertEquals("featured", FeedContract.Headlines.FEATURED)
+        assertEquals(FeedContract.Headlines.COLUMNS + "featured", FeedContract.Headlines.COLUMNS_V2)
+        assertEquals("ui_locale", FeedContract.KEY_UI_LOCALE)
+        assertEquals(listOf("en", "el", "fr"), FeedContract.UI_LANGUAGES)
+    }
+
+    @Test fun contractParameter() {
+        // Left out, or anything but a whole number from 2 up: version 1, as before.
+        assertEquals(1, parseContract(null))
+        assertEquals(1, parseContract(""))
+        assertEquals(1, parseContract("1"))
+        assertEquals(1, parseContract("0"))
+        assertEquals(1, parseContract("-2"))
+        assertEquals(1, parseContract("two"))
+        assertEquals(1, parseContract("2.0"))
+        assertEquals(2, parseContract("2"))
+        assertEquals(2, parseContract(" 2 "))
+        // A newer client gets the newest this provider knows.
+        assertEquals(FeedContract.VERSION, parseContract("3"))
+        assertEquals(FeedContract.VERSION, parseContract("99999999999"))
+    }
+
+    /** Version 2's All row asks for the All tab through the same `topic` parameter. */
+    @Test fun theAllRowIdIsTheAllTopic() {
+        assertEquals(TopicFilter.All, TopicFilter.parse(FeedContract.Topics.ALL_ID))
+        assertEquals(TopicFilter.All, TopicFilter.parse("All"))
     }
 
     /** The provider's call() check and the manifest use the build's own name (debug has its own). */

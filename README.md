@@ -3,7 +3,7 @@
 World news in your pocket — a Kotlin / Jetpack Compose Android app with a **Material 3 Expressive**
 design, built for a reporter who follows international news in **Greek, English and French**.
 
-Current version: **1.3.0** (Android 8.0+, ~2.3 MB). Signed APKs are built locally into
+Current version: **1.4.0** (Android 8.0+, ~2.3 MB). Signed APKs are built locally into
 `release/` and are not committed to git; build your own with `assembleRelease` (see below).
 Updates install over earlier versions without losing saved stories.
 
@@ -37,7 +37,10 @@ Updates install over earlier versions without losing saved stories.
 - **Headlines for your launcher:** PocketLauncher (or any app holding
   `com.pocketnews.permission.READ_FEED`, or `com.pocketnews.debug.permission.READ_FEED` for the
   debug build) can show your topics and headlines with their images, ask
-  PocketNews to refresh, save stories, and open them in PocketNews's reader. Saved stories and
+  PocketNews to refresh, save stories, and open them in PocketNews's reader. Since 1.4.0
+  (contract version 2) it can mirror the Headlines screen exactly: the same tabs in the same
+  order with PocketNews's own labels, each holding what that tab shows here, in the languages and
+  with the language filter you chose; it updates as soon as you change them. Saved stories and
   notes are never shared. The contract is described in
   [docs/contracts/pocketnews-feed.md](docs/contracts/pocketnews-feed.md).
 - UI in **English, Greek and French** (Android 13+ lets you choose per app in Settings),
@@ -48,7 +51,7 @@ shows the summary and an *Open original* button.
 
 ## Installing on a phone
 
-1. Copy `release/PocketNews-v1.3.0.apk` (built locally) to the phone (USB, email, cloud drive…).
+1. Copy `release/PocketNews-v1.4.0.apk` (built locally) to the phone (USB, email, cloud drive…).
 2. Open it and allow *Install unknown apps* for the app you opened it from when asked.
 
 ## Signing key — back it up!

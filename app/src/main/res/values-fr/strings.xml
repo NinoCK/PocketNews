@@ -155,6 +155,8 @@
     <string name="open_browser">Navigateur</string>
     <string name="settings_missing_images">Trouver les images manquantes</string>
     <string name="settings_missing_images_sub">Chercher une image pour les articles qui n\'en ont pas dans le flux (un peu plus de données)</string>
+    <string name="settings_default_browser">Utiliser le navigateur par défaut</string>
+    <string name="settings_default_browser_sub">Ouvrir les articles et les liens dans l\'appli navigateur du téléphone plutôt que dans un onglet de navigateur intégré à PocketNews</string>
     <string name="settings_data">Stockage</string>
     <string name="settings_clear_cache">Effacer les titres en cache</string>
     <string name="settings_clear_cache_sub">Les articles enregistrés sont conservés</string>

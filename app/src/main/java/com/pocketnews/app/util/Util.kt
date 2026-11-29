@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.text.format.DateUtils
 import androidx.browser.customtabs.CustomTabColorSchemeParams
@@ -53,8 +54,28 @@ fun dayBucket(time: Long?, now: Long = System.currentTimeMillis()): DayBucket {
 
 fun readingMinutes(wordCount: Int): Int = maxOf(1, (wordCount + 199) / 220)
 
+/**
+ * Settings › Reading's "Use the default browser": links open in the phone's own browser app instead of a browser
+ * tab inside PocketNews. Kept in plain SharedPreferences so [openInBrowser] can read it at once, from anywhere.
+ */
+object BrowserChoice {
+    private const val PREFS = "links"
+    private const val KEY_DEFAULT_BROWSER = "use_default_browser"
+
+    fun useDefaultBrowser(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DEFAULT_BROWSER, false)
+
+    fun setUseDefaultBrowser(context: Context, on: Boolean) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_DEFAULT_BROWSER, on).apply()
+}
+
+/**
+ * Opens [url] in a browser tab inside PocketNews (Custom Tabs), or in the phone's default browser app when
+ * [BrowserChoice] says so.
+ */
 fun Context.openInBrowser(url: String, toolbarColor: Color? = null) {
     val uri = Uri.parse(url)
+    if (BrowserChoice.useDefaultBrowser(this) && openInDefaultBrowser(uri)) return
     try {
         val builder = CustomTabsIntent.Builder().setShowTitle(true).setShareState(CustomTabsIntent.SHARE_STATE_ON)
         toolbarColor?.let {
@@ -66,6 +87,28 @@ fun Context.openInBrowser(url: String, toolbarColor: Color? = null) {
             startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: ActivityNotFoundException) {
         }
+    }
+}
+
+/**
+ * Hands [uri] to the default browser app, pinned to it so a site's own app (an app link) doesn't take it instead;
+ * with no default browser chosen, the system asks as for any link. False when nothing could open it.
+ */
+private fun Context.openInDefaultBrowser(uri: Uri): Boolean {
+    val view = Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    // A link no app claims resolves to the default browser, or to the system's chooser ("android") without one.
+    val probe = Intent(Intent.ACTION_VIEW, Uri.parse("https://")).addCategory(Intent.CATEGORY_BROWSABLE)
+    val browser = runCatching {
+        packageManager.resolveActivity(probe, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+    }.getOrNull()
+    if (browser != null && browser != "android" && browser != packageName) view.setPackage(browser)
+    return try {
+        startActivity(view)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
     }
 }
 

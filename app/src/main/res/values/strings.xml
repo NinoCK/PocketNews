@@ -154,6 +154,8 @@
     <string name="open_browser">Browser</string>
     <string name="settings_missing_images">Find missing images</string>
     <string name="settings_missing_images_sub">Look up a picture for stories whose feed has none (uses a little more data)</string>
+    <string name="settings_default_browser">Use the default browser</string>
+    <string name="settings_default_browser_sub">Open stories and links in your phone’s browser app instead of a browser tab inside PocketNews</string>
     <string name="settings_data">Storage</string>
     <string name="settings_clear_cache">Clear cached headlines</string>
     <string name="settings_clear_cache_sub">Saved stories are kept</string>

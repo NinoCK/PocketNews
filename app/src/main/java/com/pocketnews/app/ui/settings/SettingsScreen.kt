@@ -74,6 +74,8 @@ import com.pocketnews.app.ui.components.LanguagePickerSheet
 import com.pocketnews.app.ui.components.TopicsPickerSheet
 import com.pocketnews.app.data.model.Category
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.OpenInBrowser
+import com.pocketnews.app.util.BrowserChoice
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit) {
@@ -206,6 +208,17 @@ fun SettingsScreen(onBack: () -> Unit) {
                         ),
                         selected = settings.openMode,
                         onSelect = { scope.launch { settingsRepo.setOpenMode(it) } },
+                    )
+                    var defaultBrowser by remember { mutableStateOf(BrowserChoice.useDefaultBrowser(context)) }
+                    SwitchRow(
+                        icon = Icons.Rounded.OpenInBrowser,
+                        title = stringResource(R.string.settings_default_browser),
+                        subtitle = stringResource(R.string.settings_default_browser_sub),
+                        checked = defaultBrowser,
+                        onChange = {
+                            defaultBrowser = it
+                            BrowserChoice.setUseDefaultBrowser(context, it)
+                        },
                     )
                     SwitchRow(
                         icon = Icons.Rounded.Image,

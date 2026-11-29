@@ -152,6 +152,8 @@
     <string name="open_browser">Browser</string>
     <string name="settings_missing_images">Εύρεση εικόνων που λείπουν</string>
     <string name="settings_missing_images_sub">Αναζήτηση εικόνας για άρθρα χωρίς εικόνα στη ροή (λίγο περισσότερα δεδομένα)</string>
+    <string name="settings_default_browser">Χρήση του προεπιλεγμένου browser</string>
+    <string name="settings_default_browser_sub">Άνοιγμα άρθρων και συνδέσμων στην εφαρμογή browser του τηλεφώνου αντί για καρτέλα browser μέσα στο PocketNews</string>
     <string name="settings_data">Αποθηκευτικός χώρος</string>
     <string name="settings_clear_cache">Διαγραφή αποθηκευμένων τίτλων</string>
     <string name="settings_clear_cache_sub">Τα αποθηκευμένα άρθρα διατηρούνται</string>

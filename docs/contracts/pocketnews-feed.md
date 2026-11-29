@@ -1,9 +1,15 @@
-# PocketNews feed contract, version 1
+# PocketNews feed contract, version 2
 
-PocketNews 1.3.0 shares its topics and headlines with other apps so a launcher (PocketLauncher's
-News tab) can draw them itself. This is the contract as implemented; it follows PocketLauncher's
-design spec §6.9. The names and values in `app/src/main/java/com/pocketnews/app/provider/FeedContract.kt`
-are the source of truth, and `FeedContractTest` pins them.
+PocketNews shares its topics and headlines with other apps so a launcher (PocketLauncher's News
+tab) can draw them itself: version 1 since PocketNews 1.3.0, version 2 since 1.4.0. This is the
+contract as implemented; it follows PocketLauncher's design spec §6.9. The names and values in
+`app/src/main/java/com/pocketnews/app/provider/FeedContract.kt` are the source of truth, and
+`FeedContractTest` pins them.
+
+Version 2 lets a client mirror PocketNews's Headlines screen exactly: the same tabs, in the same
+order, with the labels PocketNews shows (in its own language), and in each tab the stories that tab
+shows. A client asks for it with `contract=2` on the topics and headlines URIs; without that, they
+answer exactly as in version 1 ([Version 1 and version 2](#version-1-and-version-2)).
 
 Only public data is shared: topics and headlines. Saved articles and notes are never exposed.
 
@@ -11,15 +17,40 @@ Only public data is shared: topics and headlines. Saved articles and notes are n
 
 | What | Value |
 | --- | --- |
-| Contract version | `1` (from the `info` call) |
+| Contract version | `2` (from the `info` call); a client asks for version 2's rows with `contract=2` |
 | Permission | `com.pocketnews.permission.READ_FEED` (release), `com.pocketnews.debug.permission.READ_FEED` (debug); `protectionLevel="normal"`, declared by PocketNews |
 | Authority | the PocketNews package name + `.feed`: `com.pocketnews.app.feed` (release), `com.pocketnews.app.debug.feed` (debug) |
-| Topics | `content://<authority>/topics` |
-| Headlines | `content://<authority>/headlines?topic=<id>&limit=<n>` |
+| Topics (the tabs) | `content://<authority>/topics?contract=2` |
+| Headlines | `content://<authority>/headlines?contract=2&topic=<id>&limit=<n>` |
 | Thumbnails | `content://<authority>/thumbnails/<id>` (via `openFile`) |
 | Calls | `info`, `refresh`, `save` |
 | Change notices | `notifyChange` on `content://<authority>/headlines` |
 | Open an article | action `com.pocketnews.app.action.OPEN_ARTICLE`, extras `article_id`, `link` |
+
+## What PocketNews shows
+
+Version 2 mirrors these rules of PocketNews's Headlines screen (`FeedScreen`, `FeedViewModel`,
+`CategoryTabs`); `FeedSelection` implements them for the provider, and `FeedSelectionTest` pins
+them.
+
+- **The tabs:** *All* first, then each topic the user has switched on (Settings › Topics, or the
+  sliders tab at the end of the row), always in PocketNews's own order: Top stories, World,
+  Politics, Business, Technology, Science & environment, Health, Sports, Culture. The order can't
+  be changed; hidden topics have no tab. The sliders tab only opens the topic picker, so it isn't
+  a tab here. The screen opens on *All*; a chosen tab whose topic is switched off falls back to it.
+- **The labels:** PocketNews's own strings in its UI language: the per-app language chosen in
+  Settings › App language (Android 13+), else the system's languages; English, Greek or French,
+  English when the system has none of them.
+- **What each tab holds:** cached stories of the sources that are switched on, in the languages
+  the user follows (Settings › News languages), in topics that are switched on; a topic tab only
+  that topic's stories (each source belongs to one topic).
+  - **The language filter:** the row of language buttons above the stories (All · Ελληνικά ·
+    English · Français…). PocketNews remembers the choice and opens with it, so it narrows every
+    tab to that language. A remembered language no longer followed means all of them.
+  - **Regions and search:** the region chips and the search field start empty every time the
+    screen opens (they aren't remembered), so they never narrow what a tab shows.
+  - **Order:** the top story first, as the screen's large card: the newest story with an image.
+    Then the others, newest first; undated ones last.
 
 ## Permission
 
@@ -56,31 +87,41 @@ never wait for the network. `selection`, `selectionArgs` and `sortOrder` are ign
 `IllegalArgumentException`; no projection means all columns in the order listed. An unknown path
 returns a `null` cursor. `insert`, `update` and `delete` throw `UnsupportedOperationException`.
 
-### `content://<authority>/topics`
+### `content://<authority>/topics?contract=2`
 
-The topics switched on in PocketNews, in the order of its tabs. *All* is not a row: it is the
-client's own chip, and leaving out `topic` on the headlines URI means All.
+Exactly the tabs PocketNews's Headlines screen shows, in its order ([What PocketNews
+shows](#what-pocketnews-shows)): first *All*, then the topics switched on. Each row's `id` is the
+`topic` value that returns that tab's headlines.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
-| `id` | TEXT | Stable topic id, the name of PocketNews's `Category`: `TOP`, `WORLD`, `POLITICS`, `BUSINESS`, `TECH`, `SCIENCE`, `HEALTH`, `SPORTS`, `CULTURE` |
-| `label` | TEXT | The topic's name in PocketNews's current language (English, Greek or French; per-app language on Android 13+) |
-| `position` | INTEGER | 0, 1, 2, … in tab order, without gaps |
+| `id` | TEXT | `ALL` for the All tab; otherwise the stable topic id, the name of PocketNews's `Category`: `TOP`, `WORLD`, `POLITICS`, `BUSINESS`, `TECH`, `SCIENCE`, `HEALTH`, `SPORTS`, `CULTURE` |
+| `label` | TEXT | The tab's name as PocketNews shows it, in its UI language (`ui_locale` from `info`): `All` / `Όλα` / `Tout`, `Top stories` / … |
+| `position` | INTEGER | 0, 1, 2, … in tab order, without gaps; the All tab is 0 |
+
+There is always at least the All row (all topics switched off leaves only it). Without
+`contract=2` the rows are version 1's: the topics alone, from position 0, with no All row (the
+client draws its own *All*, and leaving out `topic` on the headlines URI means All).
 
 The cursor's notification URI is the topics URI. MIME type
 `vnd.android.cursor.dir/vnd.<authority>.topic`.
 
-### `content://<authority>/headlines?topic=<id>&limit=<n>`
+### `content://<authority>/headlines?contract=2&topic=<id>&limit=<n>`
 
-Cached headlines, newest first, filtered exactly like PocketNews's *All* tab: only switched-on
-sources, in the languages the user follows, in topics that are switched on.
+The stories of one tab, as PocketNews's Headlines screen shows them ([What PocketNews
+shows](#what-pocketnews-shows)): only switched-on sources, in the languages the user follows, in
+topics that are switched on, narrowed to the screen's remembered language filter, with the tab's
+top story first.
 
 Parameters:
 
-- `topic`: a topic `id` (case-insensitive). Left out, empty or `all` means All. A topic that is
-  switched off, or an id PocketNews doesn't know, returns no rows.
+- `contract`: `2` for these rows. Left out (or anything but a whole number from 2 up), the rows are
+  version 1's: no language filter, plain newest-first order, no `featured` column. A number above
+  2 gets the newest version PocketNews knows.
+- `topic`: a row `id` from the topics URI (case-insensitive). `ALL`, left out or empty means All. A
+  topic that is switched off, or an id PocketNews doesn't know, returns no rows.
 - `limit`: the most rows to return, 1 to 500. Any whole number above 500 counts as 500. Anything
-  else (left out, empty, zero, negative, not a whole number) means 100.
+  else (left out, empty, zero, negative, not a whole number) means 100. The top story counts.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
@@ -91,8 +132,11 @@ Parameters:
 | `published_at` | INTEGER or NULL | Publication time in epoch milliseconds; NULL when the feed gave no usable date |
 | `link` | TEXT | The article's web address (http or https) |
 | `has_image` | INTEGER | `1` when PocketNews knows an image for the story, so a thumbnail can be asked for; `0` otherwise |
+| `featured` | INTEGER | Version 2 only: `1` for the tab's top story (the screen's large card), `0` otherwise. At most one row, always the first |
 
-Order: newest `published_at` first; undated stories come last (then by when they were fetched).
+Order: the top story first (version 2: the newest story with `has_image` 1, wherever it would
+fall, even past `limit`); then newest `published_at` first; undated stories come last (then by
+when they were fetched). A tab without any image has no top story.
 `has_image` covers images given by the feed and page images PocketNews has already found while
 showing the story; the provider does not go looking for missing images itself.
 
@@ -130,9 +174,10 @@ Returns a `Bundle`:
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `contract_version` | Int | `1` for this contract |
+| `contract_version` | Int | `2`: the newest version PocketNews speaks (version 1 clients only check it is at least 1) |
 | `last_refreshed_at` | Long | When the last refresh finished, epoch milliseconds; `0` when never (or after the cache was cleared) |
 | `refreshing` | Boolean | A refresh is running in PocketNews |
+| `ui_locale` | String | Version 2: the language of PocketNews's UI, and so of the topics' labels: `en`, `el` or `fr` (the per-app language when one is set, else the first system language PocketNews is translated into, else `en`) |
 
 ### `refresh`
 
@@ -157,9 +202,12 @@ parameters) when:
 - a refresh starts, and when it ends;
 - a topic is switched on or off (the topics URI is notified too);
 - the user switches sources on or off, or follows or unfollows a language;
+- the user picks another language in the Headlines screen's language filter (version 2's tabs
+  follow it);
 - the cache changes outside a refresh: one source fetched after it was switched on, an image found
   for a story, a feed added or removed, the cache cleared;
-- PocketNews's language changes (topic labels; the topics URI is notified too).
+- PocketNews's language changes, the per-app language in Settings › App language or the
+  system's (the labels; the topics URI is notified too).
 
 Bursts are merged: at most one notice every half second. If watching for changes fails inside
 PocketNews, it starts again after a pause (1 s, doubling up to a minute) and sends one notice for
@@ -200,6 +248,26 @@ context.startActivity(
 The client reads `contract_version` from `info`. No provider (PocketNews missing, or older than
 1.3.0), or a version below what the client needs, means PocketNews is missing or too old. A
 later version only adds things; anything that removes or changes a name gets a new number.
+
+A client speaks the lower of `contract_version` and the newest version it knows: with PocketNews
+1.3.0 (`contract_version` 1) a version 2 client falls back to version 1, and a version 1 client
+keeps working with PocketNews 1.4.0, which answers it as before.
+
+## Version 1 and version 2
+
+Version 2 (PocketNews 1.4.0) changes nothing a version 1 client asks for: the topics and headlines
+URIs answer version 2 only to `contract=2`. Thumbnails, `refresh`, `save`, the change notices, the
+permission and the open-article intent are the same in both.
+
+| | Version 1 (no `contract`) | Version 2 (`contract=2`) |
+| --- | --- | --- |
+| Topics | the switched-on topics, positions from 0; no All row | the Headlines screen's tabs: the `ALL` row at 0, then the topics |
+| Labels | PocketNews's language | the same (both now read the per-app language from `LocaleManager` at each query, so a language just chosen shows at once) |
+| Headlines | the All tab's filter: sources, followed languages, topics | the same, narrowed to the screen's remembered language filter |
+| Order | newest first | the top story first, then newest first |
+| Headline columns | `id` … `has_image` | the same plus `featured` |
+| `info` | `contract_version` (was `1`), `last_refreshed_at`, `refreshing` | `contract_version` `2`, the same, plus `ui_locale` |
+| Change notices | the same for both: PocketNews 1.4.0 also sends one when the language filter changes and when the app language is chosen in Settings | the same |
 
 ## Notes for clients
 

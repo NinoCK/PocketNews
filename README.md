@@ -3,7 +3,7 @@
 World news in your pocket — a Kotlin / Jetpack Compose Android app with a **Material 3 Expressive**
 design, built for a reporter who follows international news in **Greek, English and French**.
 
-Current version: **1.4.0** (Android 8.0+, ~2.3 MB). Signed APKs are built locally into
+Current version: **1.4.1** (Android 8.0+, ~2.3 MB). Signed APKs are built locally into
 `release/` and are not committed to git; build your own with `assembleRelease` (see below).
 Updates install over earlier versions without losing saved stories.
 
@@ -51,7 +51,7 @@ shows the summary and an *Open original* button.
 
 ## Installing on a phone
 
-1. Copy `release/PocketNews-v1.4.0.apk` (built locally) to the phone (USB, email, cloud drive…).
+1. Copy `release/PocketNews-v1.4.1.apk` (built locally) to the phone (USB, email, cloud drive…).
 2. Open it and allow *Install unknown apps* for the app you opened it from when asked.
 
 ## Signing key — back it up!

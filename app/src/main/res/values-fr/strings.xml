@@ -196,4 +196,8 @@
     <string name="settings_topics">Thèmes</string>
     <string name="settings_topics_sub">Onglets de À la une</string>
     <string name="sources_switched_on">Activées</string>
+
+    <!-- v1.3: headlines shared with launchers -->
+    <string name="permission_read_feed_label">lire les titres de PocketNews</string>
+    <string name="permission_read_feed_description">Permet à l\'application d\'afficher les thèmes et les titres que vous suivez dans PocketNews, de demander à PocketNews de les actualiser et d\'enregistrer des articles pour plus tard. Vos articles enregistrés et vos notes ne sont pas partagés.</string>
 </resources>

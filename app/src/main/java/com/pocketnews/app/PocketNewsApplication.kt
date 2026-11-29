@@ -14,6 +14,7 @@ import com.pocketnews.app.data.NewsRepository
 import com.pocketnews.app.data.db.PocketNewsDatabase
 import com.pocketnews.app.data.net.Http
 import com.pocketnews.app.data.settings.SettingsRepository
+import com.pocketnews.app.provider.FeedChangeNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -26,18 +27,23 @@ class AppContainer(context: Context) {
     val database = PocketNewsDatabase.create(context)
     val settings = SettingsRepository(context)
     val repository = NewsRepository(database, http, settings, appScope)
+    /** Change notices for the launcher feed provider. */
+    val feedNotifier = FeedChangeNotifier(context, repository, settings, database, appScope)
 }
 
 class PocketNewsApplication : Application(), SingletonImageLoader.Factory {
 
-    lateinit var container: AppContainer
-        private set
+    /**
+     * Created on first use rather than in [onCreate]: the feed provider is published before
+     * onCreate runs, so another app's query can need the container first.
+     */
+    val container: AppContainer by lazy { AppContainer(this) }
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this)
         container.appScope.launch { container.repository.migrate() }
         container.repository.retryPendingDownloads()
+        container.feedNotifier.start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

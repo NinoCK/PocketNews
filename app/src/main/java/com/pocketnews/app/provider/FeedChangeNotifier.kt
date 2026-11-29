@@ -22,9 +22,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Tells other apps (the launcher's content observer) when the shared headlines change: when a
- * refresh starts and ends, when topics, sources or languages change, and when the cache changes
- * outside a refresh (a single source fetched, an image found, a feed added or removed). Bursts are
- * merged into one notice.
+ * refresh starts and ends, when topics, sources or languages change (the Headlines screen's
+ * language filter included), when the app's language changes, and when the cache changes outside a
+ * refresh (a single source fetched, an image found, a feed added or removed). Bursts are merged
+ * into one notice.
  */
 class FeedChangeNotifier(
     private val context: Context,
@@ -72,13 +73,15 @@ class FeedChangeNotifier(
         settings.visibleCategories.drop(1).map { true },
         settings.enabledSourceIds.drop(1).map { false },
         settings.followedLanguages.drop(1).map { false },
+        // Version 2's tabs show only the language the Headlines screen is filtered to.
+        settings.feedLanguage.drop(1).map { false },
         database.invalidationTracker.createFlow(FEED_TABLE, CUSTOM_SOURCES_TABLE, emitInitialState = false)
             // During a refresh the notices at its start and end are enough.
             .filter { !repository.refreshState.value.running }
             .map { false },
     )
 
-    /** Topic labels changed (the app's language changed). */
+    /** Topic labels changed (the app's language changed: from the provider's configuration, and from Settings). */
     fun topicsChanged() = post(topics = true)
 
     private fun post(topics: Boolean) {

@@ -39,7 +39,7 @@ import com.pocketnews.app.util.openInBrowser
 import kotlinx.coroutines.launch
 
 /**
- * Reader-only screen for other apps (launcher feed contract v1): [FeedContract.ACTION_OPEN_ARTICLE]
+ * Reader-only screen for other apps (launcher feed contract, since v1): [FeedContract.ACTION_OPEN_ARTICLE]
  * with the extras [FeedContract.EXTRA_ARTICLE_ID] and [FeedContract.EXTRA_LINK] shows the existing
  * reader for that article, in a task of its own that stays out of recents. Back finishes it, which
  * returns to the app that opened it. When the id is no longer in the headline cache, the link opens

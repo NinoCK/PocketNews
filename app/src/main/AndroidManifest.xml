@@ -4,7 +4,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-    <!-- Launcher feed contract v1 (docs/contracts/pocketnews-feed.md): lets other apps, such as
+    <!-- Launcher feed contract (v2; docs/contracts/pocketnews-feed.md): lets other apps, such as
          PocketLauncher, read topics and headlines. Saved articles and notes are never shared.
          com.pocketnews.permission.READ_FEED in release, com.pocketnews.debug.permission.READ_FEED
          in debug (set in app/build.gradle.kts). -->
@@ -46,7 +46,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Reader-only screen that other apps open with OPEN_ARTICLE (launcher feed contract v1):
+        <!-- Reader-only screen that other apps open with OPEN_ARTICLE (launcher feed contract, since v1):
              its own task (no affinity with MainActivity's), out of recents; Back finishes it. -->
         <activity
             android:name=".ReaderActivity"
@@ -62,7 +62,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Read-only topics, headlines and thumbnails for other apps (launcher feed contract v1) -->
+        <!-- Read-only topics, headlines and thumbnails for other apps (launcher feed contract v2) -->
         <provider
             android:name=".provider.FeedProvider"
             android:authorities="${applicationId}.feed"

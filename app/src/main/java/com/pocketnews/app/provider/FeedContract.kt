@@ -3,14 +3,18 @@ package com.pocketnews.app.provider
 import com.pocketnews.app.data.model.Category
 
 /**
- * The launcher feed contract, version 1 (PocketLauncher spec §6.9; described for other apps in
+ * The launcher feed contract, version 2 (PocketLauncher spec §6.9; described for other apps in
  * `docs/contracts/pocketnews-feed.md`). Every name and value here is part of the contract: other
  * apps keep their own copy of these strings, so changing one breaks them.
+ *
+ * Version 2 mirrors the Headlines screen: its tab row (All included) and what each tab shows. A
+ * client asks for it with [PARAM_CONTRACT]; without it, the topics and headlines URIs answer as in
+ * version 1, so version 1 clients see no change.
  */
 object FeedContract {
 
-    /** Reported by the `info` call. Bump it only when the contract changes. */
-    const val VERSION = 1
+    /** Reported by the `info` call: the newest version this provider speaks. Bump it only when the contract changes. */
+    const val VERSION = 2
 
     /** The authority is the application id plus this suffix, so debug and release don't collide. */
     const val AUTHORITY_SUFFIX = ".feed"
@@ -33,12 +37,21 @@ object FeedContract {
     const val PARAM_TOPIC = "topic"
     const val PARAM_LIMIT = "limit"
 
-    /** Columns of the topics URI, in this order. */
+    /**
+     * Query parameter of the topics and headlines URIs: the contract version the client speaks
+     * (see [parseContract]). Left out, they answer as in version 1.
+     */
+    const val PARAM_CONTRACT = "contract"
+
+    /** Columns of the topics URI, in this order (the same in both versions). */
     object Topics {
         const val ID = "id"
         const val LABEL = "label"
         const val POSITION = "position"
         val COLUMNS = listOf(ID, LABEL, POSITION)
+
+        /** Version 2: the id of the All tab's row, the first one (a value of the `topic` parameter, like the topic ids). */
+        const val ALL_ID = "ALL"
     }
 
     /** Columns of the headlines URI, in this order. */
@@ -51,6 +64,10 @@ object FeedContract {
         const val LINK = "link"
         const val HAS_IMAGE = "has_image"
         val COLUMNS = listOf(ID, TITLE, SOURCE_NAME, LANGUAGE, PUBLISHED_AT, LINK, HAS_IMAGE)
+
+        /** Version 2: 1 for the tab's top story (the first row, the screen's large card), else 0. */
+        const val FEATURED = "featured"
+        val COLUMNS_V2 = COLUMNS + FEATURED
     }
 
     // ── Calls ───────────────────────────────────────────────────────────────
@@ -62,6 +79,12 @@ object FeedContract {
     const val KEY_CONTRACT_VERSION = "contract_version"
     const val KEY_LAST_REFRESHED_AT = "last_refreshed_at"
     const val KEY_REFRESHING = "refreshing"
+
+    /** Version 2 `info` (and `refresh`) key, String: the language of PocketNews's UI and labels, `en`, `el` or `fr`. */
+    const val KEY_UI_LOCALE = "ui_locale"
+
+    /** The languages PocketNews's UI is translated into; English is the default (`values/`). */
+    val UI_LANGUAGES = listOf("en", "el", "fr")
 
     /** `save` result key (Boolean). The id comes in `arg`, or in an extra under [KEY_ID]. */
     const val KEY_SAVED = "saved"
@@ -109,7 +132,7 @@ sealed interface FeedPath {
 
 /** The `topic` parameter of the headlines URI. */
 sealed interface TopicFilter {
-    /** No topic (or an empty one, or `all`): every enabled topic, as in the app's *All* tab. */
+    /** No topic (or an empty one, or `all`, the All row's id): every enabled topic, as in the app's *All* tab. */
     data object All : TopicFilter
     data class One(val category: Category) : TopicFilter
     /** Not a topic PocketNews knows: matches nothing. */
@@ -118,11 +141,19 @@ sealed interface TopicFilter {
     companion object {
         fun parse(value: String?): TopicFilter {
             val v = value?.trim().orEmpty()
-            if (v.isEmpty() || v.equals("all", ignoreCase = true)) return All
+            if (v.isEmpty() || v.equals(FeedContract.Topics.ALL_ID, ignoreCase = true)) return All
             return Category.entries.firstOrNull { it.name.equals(v, ignoreCase = true) }?.let(::One) ?: Unknown
         }
     }
 }
+
+/**
+ * The `contract` parameter: the version the client speaks. A whole number of 2 or more gets
+ * version 2's rows (at most [FeedContract.VERSION], the newest this provider knows); left out, or
+ * anything else, version 1's, so a version 1 client sees exactly what it always did.
+ */
+fun parseContract(value: String?): Int =
+    value?.trim()?.toLongOrNull()?.takeIf { it >= 2 }?.coerceAtMost(FeedContract.VERSION.toLong())?.toInt() ?: 1
 
 /**
  * The `limit` parameter: a positive whole number, where anything above [FeedContract.MAX_LIMIT]

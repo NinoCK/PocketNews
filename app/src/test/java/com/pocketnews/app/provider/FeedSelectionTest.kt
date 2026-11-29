@@ -110,6 +110,103 @@ class FeedSelectionTest {
         }
     }
 
+    // ── Version 2: the Headlines screen's tabs and what each shows ─────────────
+
+    @Test fun tabsStartWithAllThenTheTopicsInTabOrder() {
+        val visible = setOf(Category.TECH, Category.TOP, Category.CULTURE, Category.WORLD)
+        val rows = FeedSelection.tabs(visible, "Όλα") { "label-${it.name.lowercase()}" }
+        assertEquals(listOf("ALL", "TOP", "WORLD", "TECH", "CULTURE"), rows.map { it.id })
+        assertEquals(listOf(0, 1, 2, 3, 4), rows.map { it.position })
+        assertEquals(listOf("Όλα", "label-top", "label-world", "label-tech", "label-culture"), rows.map { it.label })
+        assertEquals(listOf("ALL", "Όλα", 0), FeedContract.Topics.COLUMNS.map { rows[0].value(it) })
+        // Every topic hidden: the screen still has its All tab.
+        assertEquals(listOf(TopicRow("ALL", "All", 0)), FeedSelection.tabs(emptySet(), "All") { it.name })
+    }
+
+    @Test fun tabIdsRoundTripThroughTheTopicParameter() {
+        val rows = FeedSelection.tabs(Category.entries.toSet(), "All") { it.name }
+        assertEquals(TopicFilter.All, TopicFilter.parse(rows.first().id))
+        rows.drop(1).forEach { row -> assertEquals(TopicFilter.One(Category.valueOf(row.id)), TopicFilter.parse(row.id)) }
+    }
+
+    @Test fun tabsFollowTheScreensLanguageFilter_version1DoesNot() {
+        val greek = choices.copy(language = NewsLanguage.EL)
+        assertEquals(listOf("f1"), FeedSelection.tabHeadlines(items, sources, greek, TopicFilter.All, 100).map { it.id })
+        assertTrue(FeedSelection.tabHeadlines(items, sources, greek, TopicFilter.One(Category.WORLD), 100).isEmpty())
+        val english = choices.copy(language = NewsLanguage.EN)
+        assertEquals(listOf("a1", "g1", "h1"), FeedSelection.tabHeadlines(items, sources, english, TopicFilter.All, 100).map { it.id })
+        // Version 1 is the All tab of every followed language, whatever the screen is filtered to.
+        assertEquals(listOf("a1", "f1", "g1", "h1"), FeedSelection.headlines(items, sources, greek, TopicFilter.All, 100).map { it.id })
+    }
+
+    @Test fun tabsWithoutALanguageFilterMatchVersion1sRows() {
+        val v2 = FeedSelection.tabHeadlines(items, sources, choices, TopicFilter.All, 100)
+        assertEquals(listOf("a1", "f1", "g1", "h1"), v2.map { it.id })
+        assertEquals(listOf(true, false, false, false), v2.map { it.featured })
+        assertTrue(FeedSelection.tabHeadlines(items, sources, choices, TopicFilter.One(Category.SPORTS), 100).isEmpty())
+        assertTrue(FeedSelection.tabHeadlines(items, sources, choices, TopicFilter.Unknown, 100).isEmpty())
+        assertTrue(FeedSelection.tabHeadlines(items, sources, choices, TopicFilter.All, 0).isEmpty())
+        assertTrue(FeedSelection.headlines(items, sources, choices, TopicFilter.All, 100).none { it.featured })
+    }
+
+    @Test fun theTopStoryComesFirst() {
+        // Newest first, as FeedDao.observeAll() returns them; the newest stories have no image.
+        val stories = listOf(
+            item("x1", "en_world", publishedAt = 9_000L),
+            item("x2", "en_tech", publishedAt = 8_000L),
+            item("x3", "en_world", publishedAt = 7_000L, imageUrl = "https://img.example/x3.jpg"),
+            item("x4", "en_world", publishedAt = 6_000L, imageUrl = "https://img.example/x4.jpg"),
+        )
+        val all = FeedSelection.tabHeadlines(stories, sources, choices, TopicFilter.All, 100)
+        assertEquals(listOf("x3", "x1", "x2", "x4"), all.map { it.id })
+        assertEquals(listOf(true, false, false, false), all.map { it.featured })
+        // The limit counts the top story, which is found even past it.
+        assertEquals(listOf("x3", "x1"), FeedSelection.tabHeadlines(stories, sources, choices, TopicFilter.All, 2).map { it.id })
+        assertEquals(listOf("x3"), FeedSelection.tabHeadlines(stories, sources, choices, TopicFilter.All, 1).map { it.id })
+        // A tab without any image has no top story: newest first.
+        val tech = FeedSelection.tabHeadlines(stories, sources, choices, TopicFilter.One(Category.TECH), 100)
+        assertEquals(listOf("x2"), tech.map { it.id })
+        assertFalse(tech.single().featured)
+        // Version 1 keeps the plain order.
+        assertEquals(listOf("x1", "x2", "x3", "x4"), FeedSelection.headlines(stories, sources, choices, TopicFilter.All, 100).map { it.id })
+    }
+
+    @Test fun featuredColumn() {
+        val rows = FeedSelection.tabHeadlines(items, sources, choices, TopicFilter.All, 100)
+        assertEquals(1, rows[0].value(FeedContract.Headlines.FEATURED))
+        assertEquals(0, rows[1].value(FeedContract.Headlines.FEATURED))
+        assertEquals(
+            listOf("a1", "Title a1", "Source en_world", "en", 9_000L, "https://example.com/a1", 1, 1),
+            FeedContract.Headlines.COLUMNS_V2.map { rows[0].value(it) },
+        )
+        // Version 1 projections can't ask for it.
+        val error = runCatching { FeedSelection.projection(arrayOf("featured"), FeedContract.Headlines.COLUMNS) }.exceptionOrNull()
+        assertTrue(error is IllegalArgumentException)
+        assertEquals(listOf("featured", "id"), FeedSelection.projection(arrayOf("featured", "id"), FeedContract.Headlines.COLUMNS_V2))
+    }
+
+    @Test fun theLanguageFilterIsTheScreensRememberedChoice() {
+        val followed = setOf(NewsLanguage.EN, NewsLanguage.EL)
+        assertNull(FeedSelection.languageFilter("all", followed))
+        assertEquals(NewsLanguage.EL, FeedSelection.languageFilter("el", followed))
+        // No longer followed: the screen shows all languages.
+        assertNull(FeedSelection.languageFilter("de", followed))
+        // As NewsLanguage.fromCode reads it, an unknown code is English.
+        assertEquals(NewsLanguage.EN, FeedSelection.languageFilter("xx", followed))
+        assertNull(FeedSelection.languageFilter("xx", setOf(NewsLanguage.FR)))
+    }
+
+    @Test fun uiLanguageIsTheFirstTranslatedLocale() {
+        assertEquals("el", FeedSelection.uiLanguage("el"))
+        assertEquals("el", FeedSelection.uiLanguage("el-GR"))
+        assertEquals("fr", FeedSelection.uiLanguage("de-DE,fr-FR"))
+        assertEquals("fr", FeedSelection.uiLanguage("FR-ca"))
+        assertEquals("en", FeedSelection.uiLanguage("en-US,el-GR"))
+        // Nothing PocketNews is translated into: its default, English.
+        assertEquals("en", FeedSelection.uiLanguage("de-DE"))
+        assertEquals("en", FeedSelection.uiLanguage(""))
+    }
+
     @Test fun projection() {
         val all = FeedContract.Headlines.COLUMNS
         assertEquals(all, FeedSelection.projection(null, all))

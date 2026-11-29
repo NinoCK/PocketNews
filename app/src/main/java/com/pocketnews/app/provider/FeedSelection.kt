@@ -29,6 +29,8 @@ data class HeadlineRow(
     val publishedAt: Long?,
     val link: String,
     val hasImage: Boolean,
+    /** Version 2: the tab's top story, shown first as the Headlines screen's large card. */
+    val featured: Boolean = false,
 ) {
     fun value(column: String): Any? = when (column) {
         FeedContract.Headlines.ID -> id
@@ -38,6 +40,7 @@ data class HeadlineRow(
         FeedContract.Headlines.PUBLISHED_AT -> publishedAt
         FeedContract.Headlines.LINK -> link
         FeedContract.Headlines.HAS_IMAGE -> if (hasImage) 1 else 0
+        FeedContract.Headlines.FEATURED -> if (featured) 1 else 0
         else -> throw IllegalArgumentException("Unknown column: $column")
     }
 }
@@ -47,11 +50,17 @@ data class FeedChoices(
     val enabledSourceIds: Set<String>,
     val languages: Set<NewsLanguage>,
     val categories: Set<Category>,
+    /**
+     * The Headlines screen's language filter (All · Ελληνικά · English…, which the app remembers),
+     * already narrowed by [languageFilter]: null for all followed languages. Version 2 only.
+     */
+    val language: NewsLanguage? = null,
 )
 
 /**
  * Pure mapping from PocketNews's cache and settings to the provider's rows. The filtering mirrors
- * `NewsRepository.feed` (the *All* tab): keep in step with it.
+ * `NewsRepository.feed` (the *All* tab) and, for version 2, `FeedViewModel` and `FeedScreen` (each
+ * tab as the Headlines screen shows it): keep in step with them.
  */
 object FeedSelection {
 
@@ -60,9 +69,18 @@ object FeedSelection {
         Category.entries.filter { it in visible }.mapIndexed { i, c -> TopicRow(c.name, label(c), i) }
 
     /**
-     * Headlines from enabled sources in followed languages and visible topics, optionally one
-     * topic, at most [limit]. [items] must already be newest first (`FeedDao.observeAll()` order),
-     * which is kept.
+     * Version 2: the Headlines screen's tab row as `CategoryTabs` draws it: All ([allLabel]) first,
+     * then the enabled topics in the app's order; positions count from 0 without gaps. The trailing
+     * edit tab only opens the topic picker, so it isn't a row.
+     */
+    fun tabs(visible: Set<Category>, allLabel: String, label: (Category) -> String): List<TopicRow> =
+        listOf(TopicRow(FeedContract.Topics.ALL_ID, allLabel, 0)) +
+            topics(visible, label).map { it.copy(position = it.position + 1) }
+
+    /**
+     * Version 1: headlines from enabled sources in followed languages and visible topics,
+     * optionally one topic, at most [limit]. [items] must already be newest first
+     * (`FeedDao.observeAll()` order), which is kept. [FeedChoices.language] is not applied.
      */
     fun headlines(
         items: List<FeedItemEntity>,
@@ -72,25 +90,79 @@ object FeedSelection {
         limit: Int,
     ): List<HeadlineRow> {
         if (topic is TopicFilter.Unknown || limit <= 0) return emptyList()
+        return matching(items, sources, choices, topic, language = null).take(limit).toList()
+    }
+
+    /**
+     * Version 2: one tab's headlines as the Headlines screen shows them, at most [limit]: as
+     * [headlines], narrowed to the screen's language filter ([FeedChoices.language]), and with the
+     * screen's top story first: the newest story with an image (the large card) is the first row,
+     * [HeadlineRow.featured], wherever it was, and the others follow newest first. The screen opens
+     * with every region and no search, so neither narrows anything.
+     */
+    fun tabHeadlines(
+        items: List<FeedItemEntity>,
+        sources: Map<String, NewsSource>,
+        choices: FeedChoices,
+        topic: TopicFilter,
+        limit: Int,
+    ): List<HeadlineRow> {
+        if (topic is TopicFilter.Unknown || limit <= 0) return emptyList()
+        var top: HeadlineRow? = null
+        val rest = ArrayList<HeadlineRow>(minOf(limit, 64))
+        for (row in matching(items, sources, choices, topic, choices.language)) {
+            if (top == null && row.hasImage) top = row.copy(featured = true)
+            else if (rest.size < limit) rest += row
+            // The top story may come after the first [limit] rows: look on until it is found.
+            if (top != null && rest.size >= limit) break
+        }
+        return (listOfNotNull(top) + rest).take(limit)
+    }
+
+    /**
+     * The language filter the Headlines screen opens with, as `FeedViewModel` reads it: [stored]
+     * is the remembered choice (`all` or a language code; an unknown code reads as English, as
+     * [NewsLanguage.fromCode] does), and a language no longer [followed] means all of them.
+     */
+    fun languageFilter(stored: String, followed: Set<NewsLanguage>): NewsLanguage? =
+        if (stored == "all") null else NewsLanguage.fromCode(stored).takeIf { it in followed }
+
+    /**
+     * The language PocketNews's UI is in for the locales [localeTags] (a `LocaleList`'s tags,
+     * comma-separated, in order): the first one it is translated into
+     * ([FeedContract.UI_LANGUAGES]), else English, its default, as Android picks its resources.
+     */
+    fun uiLanguage(localeTags: String): String =
+        localeTags.split(',')
+            .map { it.trim().substringBefore('-').substringBefore('_').lowercase() }
+            .firstOrNull { it in FeedContract.UI_LANGUAGES }
+            ?: FeedContract.UI_LANGUAGES.first()
+
+    /** Rows of [items] the app shows in [topic]: enabled sources, followed languages (or just [language]), visible topics. */
+    private fun matching(
+        items: List<FeedItemEntity>,
+        sources: Map<String, NewsSource>,
+        choices: FeedChoices,
+        topic: TopicFilter,
+        language: NewsLanguage?,
+    ): Sequence<HeadlineRow> {
         val only = (topic as? TopicFilter.One)?.category
-        return items.asSequence()
-            .mapNotNull { e ->
-                if (e.sourceId !in choices.enabledSourceIds) return@mapNotNull null
-                val src = sources[e.sourceId] ?: return@mapNotNull null
-                if (src.language !in choices.languages || src.category !in choices.categories) return@mapNotNull null
-                if (only != null && src.category != only) return@mapNotNull null
-                HeadlineRow(
-                    id = e.id,
-                    title = e.title,
-                    sourceName = src.name,
-                    language = src.language.code,
-                    publishedAt = e.publishedAt,
-                    link = e.link,
-                    hasImage = e.imageUrl != null,
-                )
-            }
-            .take(limit)
-            .toList()
+        return items.asSequence().mapNotNull { e ->
+            if (e.sourceId !in choices.enabledSourceIds) return@mapNotNull null
+            val src = sources[e.sourceId] ?: return@mapNotNull null
+            if (src.language !in choices.languages || src.category !in choices.categories) return@mapNotNull null
+            if (language != null && src.language != language) return@mapNotNull null
+            if (only != null && src.category != only) return@mapNotNull null
+            HeadlineRow(
+                id = e.id,
+                title = e.title,
+                sourceName = src.name,
+                language = src.language.code,
+                publishedAt = e.publishedAt,
+                link = e.link,
+                hasImage = e.imageUrl != null,
+            )
+        }
     }
 
     /** The columns to return: all of [available] when none are asked for; unknown names are an error. */

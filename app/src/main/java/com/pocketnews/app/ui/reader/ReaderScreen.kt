@@ -39,7 +39,6 @@ import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.FloatingToolbarExitDirection
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
@@ -63,6 +62,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.animation.core.animate
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
@@ -105,7 +115,7 @@ fun ReaderScreen(articleId: String, onBack: () -> Unit) {
     val followed by container.settings.followedLanguages.collectAsStateWithLifecycle(NewsLanguage.DEFAULT_SELECTED)
     val snackbar = LocalSnackbarHost.current
     val scope = rememberCoroutineScope()
-    val toolbarBehavior = FloatingToolbarDefaults.exitAlwaysScrollBehavior(exitDirection = FloatingToolbarExitDirection.Bottom)
+    val toolbarHide = remember { HideOnScrollState() }
     val primary = MaterialTheme.colorScheme.surface
 
     var menuOpen by remember { mutableStateOf(false) }
@@ -190,12 +200,11 @@ fun ReaderScreen(articleId: String, onBack: () -> Unit) {
                 onRetry = vm::load,
                 onOpenOriginal = { context.openInBrowser(article.link, primary) },
                 onEditNote = { editingNote = true },
-                modifier = Modifier.nestedScroll(toolbarBehavior),
+                modifier = Modifier.nestedScroll(toolbarHide.connection),
             )
 
             HorizontalFloatingToolbar(
                 expanded = true,
-                scrollBehavior = toolbarBehavior,
                 colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
                 floatingActionButton = {
                     FloatingToolbarDefaults.VibrantFloatingActionButton(onClick = {
@@ -214,7 +223,16 @@ fun ReaderScreen(articleId: String, onBack: () -> Unit) {
                     }
                 },
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
-                    .offset(y = -FloatingToolbarDefaults.ScreenOffset),
+                    .offset(y = -FloatingToolbarDefaults.ScreenOffset)
+                    .onGloballyPositioned { coords ->
+                        // Hide distance = from the toolbar's top edge to the bottom of the window,
+                        // so it clears the nav-bar inset and screen offset too.
+                        val rootHeight = coords.findRootCoordinates().size.height
+                        // Measured before graphicsLayer, so this is the resting (shown) position.
+                        val top = coords.positionInRoot().y
+                        toolbarHide.limit = (rootHeight - top).coerceAtLeast(0f)
+                    }
+                    .graphicsLayer { translationY = toolbarHide.offset },
             ) {
                 IconButton(onClick = { editingNote = true }) {
                     Icon(Icons.Rounded.EditNote, stringResource(R.string.action_note))
@@ -238,6 +256,31 @@ fun ReaderScreen(articleId: String, onBack: () -> Unit) {
             onDismiss = { editingNote = false },
             onSave = { vm.saveNote(it); editingNote = false },
         )
+    }
+}
+
+/**
+ * Scroll-linked hide for the reader's floating toolbar. Material's exitAlways behaviour only
+ * slides the toolbar by its own height, which leaves it parked behind the navigation bar;
+ * this slides it by [limit], the full distance to the bottom of the window.
+ */
+@Stable
+private class HideOnScrollState {
+    /** 0 = fully shown, [limit] = fully off-screen. */
+    var offset by mutableFloatStateOf(0f)
+    var limit by mutableFloatStateOf(0f)
+
+    val connection = object : NestedScrollConnection {
+        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+            offset = (offset - consumed.y).coerceIn(0f, limit)
+            return Offset.Zero
+        }
+
+        override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+            val target = if (offset > limit / 2f) limit else 0f
+            if (offset != target) animate(offset, target) { value, _ -> offset = value }
+            return Velocity.Zero
+        }
     }
 }
 

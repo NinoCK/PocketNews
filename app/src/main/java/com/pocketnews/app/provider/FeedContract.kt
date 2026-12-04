@@ -3,18 +3,19 @@ package com.pocketnews.app.provider
 import com.pocketnews.app.data.model.Category
 
 /**
- * The launcher feed contract, version 2 (PocketLauncher spec §6.9; described for other apps in
+ * The launcher feed contract, version 3 (PocketLauncher spec §6.9; described for other apps in
  * `docs/contracts/pocketnews-feed.md`). Every name and value here is part of the contract: other
  * apps keep their own copy of these strings, so changing one breaks them.
  *
  * Version 2 mirrors the Headlines screen: its tab row (All included) and what each tab shows. A
  * client asks for it with [PARAM_CONTRACT]; without it, the topics and headlines URIs answer as in
- * version 1, so version 1 clients see no change.
+ * version 1, so version 1 clients see no change. Version 3 adds the topic picker: every topic with
+ * whether it is on ([PATH_TOPIC_CHOICES]), and switching one ([METHOD_SET_TOPIC]).
  */
 object FeedContract {
 
     /** Reported by the `info` call: the newest version this provider speaks. Bump it only when the contract changes. */
-    const val VERSION = 2
+    const val VERSION = 3
 
     /** The authority is the application id plus this suffix, so debug and release don't collide. */
     const val AUTHORITY_SUFFIX = ".feed"
@@ -32,6 +33,9 @@ object FeedContract {
     const val PATH_TOPICS = "topics"
     const val PATH_HEADLINES = "headlines"
     const val PATH_THUMBNAILS = "thumbnails"
+
+    /** Version 3: every topic, switched on or not, as the topic picker lists them. */
+    const val PATH_TOPIC_CHOICES = "topic_choices"
 
     /** Query parameters of the headlines URI. */
     const val PARAM_TOPIC = "topic"
@@ -54,6 +58,13 @@ object FeedContract {
         const val ALL_ID = "ALL"
     }
 
+    /** Version 3: columns of the topic choices URI, in this order (ids and labels as in [Topics]). */
+    object TopicChoices {
+        /** 1 when the topic is switched on, else 0. */
+        const val ENABLED = "enabled"
+        val COLUMNS = listOf(Topics.ID, Topics.LABEL, Topics.POSITION, ENABLED)
+    }
+
     /** Columns of the headlines URI, in this order. */
     object Headlines {
         const val ID = "id"
@@ -74,6 +85,16 @@ object FeedContract {
     const val METHOD_INFO = "info"
     const val METHOD_REFRESH = "refresh"
     const val METHOD_SAVE = "save"
+
+    /**
+     * Version 3: switches a topic on or off, as the topic picker does. The topic id comes in `arg`,
+     * the new state in the Boolean extra [KEY_ENABLED]. Result: [KEY_CHANGED].
+     */
+    const val METHOD_SET_TOPIC = "set_topic"
+    const val KEY_ENABLED = "enabled"
+
+    /** `set_topic` result key (Boolean): the topic is now as asked. */
+    const val KEY_CHANGED = "changed"
 
     /** `info` (and `refresh`) result keys: Int, Long (epoch millis, 0 = never), Boolean. */
     const val KEY_CONTRACT_VERSION = "contract_version"
@@ -114,6 +135,7 @@ object FeedContract {
 /** What a provider URI points at, decided from its path segments alone. */
 sealed interface FeedPath {
     data object Topics : FeedPath
+    data object TopicChoices : FeedPath
     data object Headlines : FeedPath
     data class Thumbnail(val articleId: String) : FeedPath
     data object Unknown : FeedPath
@@ -122,6 +144,7 @@ sealed interface FeedPath {
         /** Matches decoded path segments (`Uri.getPathSegments()`, which drops empty segments). */
         fun match(segments: List<String>): FeedPath = when {
             segments.size == 1 && segments[0] == FeedContract.PATH_TOPICS -> Topics
+            segments.size == 1 && segments[0] == FeedContract.PATH_TOPIC_CHOICES -> TopicChoices
             segments.size == 1 && segments[0] == FeedContract.PATH_HEADLINES -> Headlines
             segments.size == 2 && segments[0] == FeedContract.PATH_THUMBNAILS && isArticleId(segments[1]) ->
                 Thumbnail(segments[1])

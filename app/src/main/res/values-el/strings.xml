@@ -197,5 +197,5 @@
 
     <!-- v1.3: headlines shared with launchers -->
     <string name="permission_read_feed_label">ανάγνωση των ειδήσεων του PocketNews</string>
-    <string name="permission_read_feed_description">Επιτρέπει στην εφαρμογή να δείχνει τα θέματα και τις ειδήσεις που παρακολουθείτε στο PocketNews, να ζητά από το PocketNews να τις ανανεώνει και να αποθηκεύει άρθρα για αργότερα. Τα αποθηκευμένα άρθρα και οι σημειώσεις σας δεν κοινοποιούνται.</string>
+    <string name="permission_read_feed_description">Επιτρέπει στην εφαρμογή να δείχνει τα θέματα και τις ειδήσεις που παρακολουθείτε στο PocketNews, να επιλέγει ποια θέματα εμφανίζονται, να ζητά από το PocketNews να τις ανανεώνει και να αποθηκεύει άρθρα για αργότερα. Τα αποθηκευμένα άρθρα και οι σημειώσεις σας δεν κοινοποιούνται.</string>
 </resources>

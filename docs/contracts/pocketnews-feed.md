@@ -1,7 +1,7 @@
-# PocketNews feed contract, version 2
+# PocketNews feed contract, version 3
 
 PocketNews shares its topics and headlines with other apps so a launcher (PocketLauncher's News
-tab) can draw them itself: version 1 since PocketNews 1.3.0, version 2 since 1.4.0. This is the
+tab) can draw them itself: version 1 since PocketNews 1.3.0, version 2 since 1.4.0, version 3 since 1.5.0. This is the
 contract as implemented; it follows PocketLauncher's design spec §6.9. The names and values in
 `app/src/main/java/com/pocketnews/app/provider/FeedContract.kt` are the source of truth, and
 `FeedContractTest` pins them.
@@ -11,19 +11,24 @@ order, with the labels PocketNews shows (in its own language), and in each tab t
 shows. A client asks for it with `contract=2` on the topics and headlines URIs; without that, they
 answer exactly as in version 1 ([Version 1 and version 2](#version-1-and-version-2)).
 
+Version 3 lets a client choose the topics too: it lists every topic with whether it is on, and
+switches one on or off. It is PocketNews's own setting, so a choice made in either app shows in both.
+The rows of version 2's URIs are the same in version 3.
+
 Only public data is shared: topics and headlines. Saved articles and notes are never exposed.
 
 ## At a glance
 
 | What | Value |
 | --- | --- |
-| Contract version | `2` (from the `info` call); a client asks for version 2's rows with `contract=2` |
+| Contract version | `3` (from the `info` call); a client asks for version 2's rows with `contract=2` |
 | Permission | `com.pocketnews.permission.READ_FEED` (release), `com.pocketnews.debug.permission.READ_FEED` (debug); `protectionLevel="normal"`, declared by PocketNews |
 | Authority | the PocketNews package name + `.feed`: `com.pocketnews.app.feed` (release), `com.pocketnews.app.debug.feed` (debug) |
 | Topics (the tabs) | `content://<authority>/topics?contract=2` |
+| Topic choices | `content://<authority>/topic_choices` (version 3) |
 | Headlines | `content://<authority>/headlines?contract=2&topic=<id>&limit=<n>` |
 | Thumbnails | `content://<authority>/thumbnails/<id>` (via `openFile`) |
-| Calls | `info`, `refresh`, `save` |
+| Calls | `info`, `refresh`, `save`, `set_topic` (version 3) |
 | Change notices | `notifyChange` on `content://<authority>/headlines` |
 | Open an article | action `com.pocketnews.app.action.OPEN_ARTICLE`, extras `article_id`, `link` |
 
@@ -80,7 +85,7 @@ others.
 
 ## Provider
 
-An exported, read-only `ContentProvider` (`com.pocketnews.app.provider.FeedProvider`). Queries
+An exported `ContentProvider` (`com.pocketnews.app.provider.FeedProvider`). Queries
 read only PocketNews's local cache and settings, on a background thread inside PocketNews; they
 never wait for the network. `selection`, `selectionArgs` and `sortOrder` are ignored. A
 `projection` may pick and order columns from the lists below; an unknown column is an
@@ -105,6 +110,13 @@ client draws its own *All*, and leaving out `topic` on the headlines URI means A
 
 The cursor's notification URI is the topics URI. MIME type
 `vnd.android.cursor.dir/vnd.<authority>.topic`.
+
+### `content://<authority>/topic_choices`
+
+Version 3. Every topic PocketNews has, in its order, as its topic picker lists them: the columns of
+the topics URI (without the All row, so `position` 0 is the first topic), plus `enabled`, INTEGER, `1`
+when the topic is switched on and `0` when it is hidden. Its notification URI is the topics URI. An
+older PocketNews returns a `null` cursor.
 
 ### `content://<authority>/headlines?contract=2&topic=<id>&limit=<n>`
 
@@ -165,7 +177,7 @@ Open with `ContentResolver.openInputStream`, `openFileDescriptor(uri, "r")` or
 
 ## Calls
 
-`ContentResolver.call(Uri.parse("content://<authority>"), method, arg, extras)`. All three need the
+`ContentResolver.call(Uri.parse("content://<authority>"), method, arg, extras)`. All of them need the
 permission. An unknown method returns `null`.
 
 ### `info`
@@ -174,7 +186,7 @@ Returns a `Bundle`:
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `contract_version` | Int | `2`: the newest version PocketNews speaks (version 1 clients only check it is at least 1) |
+| `contract_version` | Int | `3`: the newest version PocketNews speaks (version 1 clients only check it is at least 1) |
 | `last_refreshed_at` | Long | When the last refresh finished, epoch milliseconds; `0` when never (or after the cache was cleared) |
 | `refreshing` | Boolean | A refresh is running in PocketNews |
 | `ui_locale` | String | Version 2: the language of PocketNews's UI, and so of the topics' labels: `en`, `el` or `fr` (the per-app language when one is set, else the first system language PocketNews is translated into, else `en`) |
@@ -193,6 +205,13 @@ for offline reading in the background). The article id goes in `arg` (or, if `ar
 extra `id` or `article_id`). Returns a `Bundle` with `saved` (Boolean): `true` when the story is now
 saved (also when it already was), `false` when the id is not a cached headline. Only headlines can
 be saved this way, and nothing about saved stories is returned.
+
+### `set_topic`
+
+Version 3. Switches a topic on or off, exactly as PocketNews's topic picker does. The topic id goes in
+`arg`, the new state in the Boolean extra `enabled`. Returns a `Bundle` with `changed` (Boolean): `true`
+when the topic is now as asked (also when it already was), `false` for an unknown topic or without
+`enabled`. A topic switched on is fetched right away, and the change notices follow.
 
 ## Change notices
 

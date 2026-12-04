@@ -51,6 +51,16 @@ class FeedSelectionTest {
         item("h1", "en_world", publishedAt = null), // undated: last
     )
 
+    /** Version 3: the topic picker lists every topic, hidden ones too, in the app's order. */
+    @Test fun topicChoicesListEveryTopicWithItsState() {
+        val rows = FeedSelection.topicChoices(setOf(Category.TOP, Category.TECH)) { it.name.lowercase() }
+        assertEquals(Category.entries.map { it.name }, rows.map { it.value("id") })
+        assertEquals(Category.entries.indices.toList(), rows.map { it.value("position") })
+        assertEquals("tech", rows.first { it.topic.id == "TECH" }.value("label"))
+        assertEquals(listOf("TOP", "TECH"), rows.filter { it.value("enabled") == 1 }.map { it.topic.id })
+        assertEquals(Category.entries.size - 2, rows.count { it.value("enabled") == 0 })
+    }
+
     @Test fun allTabKeepsOnlyFollowedSourcesLanguagesAndTopics() {
         val rows = FeedSelection.headlines(items, sources, choices, TopicFilter.All, 100)
         assertEquals(listOf("a1", "f1", "g1", "h1"), rows.map { it.id })

@@ -199,5 +199,5 @@
 
     <!-- v1.3: headlines shared with launchers -->
     <string name="permission_read_feed_label">read PocketNews headlines</string>
-    <string name="permission_read_feed_description">Lets the app show the topics and headlines you follow in PocketNews, ask PocketNews to refresh them and save stories for later. Your saved stories and notes are not shared.</string>
+    <string name="permission_read_feed_description">Lets the app show the topics and headlines you follow in PocketNews, choose which topics are shown, ask PocketNews to refresh them and save stories for later. Your saved stories and notes are not shared.</string>
 </resources>

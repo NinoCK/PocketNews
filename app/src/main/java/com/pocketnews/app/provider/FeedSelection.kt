@@ -18,6 +18,12 @@ data class TopicRow(val id: String, val label: String, val position: Int) {
     }
 }
 
+/** One row of the topic choices URI (version 3). */
+data class TopicChoiceRow(val topic: TopicRow, val enabled: Boolean) {
+    fun value(column: String): Any =
+        if (column == FeedContract.TopicChoices.ENABLED) (if (enabled) 1 else 0) else topic.value(column)
+}
+
 /** One row of the headlines URI. */
 data class HeadlineRow(
     val id: String,
@@ -76,6 +82,10 @@ object FeedSelection {
     fun tabs(visible: Set<Category>, allLabel: String, label: (Category) -> String): List<TopicRow> =
         listOf(TopicRow(FeedContract.Topics.ALL_ID, allLabel, 0)) +
             topics(visible, label).map { it.copy(position = it.position + 1) }
+
+    /** Version 3: every topic in the app's order, with whether it is switched on, as `TopicsPickerSheet` lists them. */
+    fun topicChoices(visible: Set<Category>, label: (Category) -> String): List<TopicChoiceRow> =
+        Category.entries.mapIndexed { i, c -> TopicChoiceRow(TopicRow(c.name, label(c), i), c in visible) }
 
     /**
      * Version 1: headlines from enabled sources in followed languages and visible topics,

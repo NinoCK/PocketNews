@@ -84,7 +84,27 @@ class NewsRepository(
     /** Shows/hides a topic; a newly shown topic is fetched right away. */
     suspend fun setCategoryVisible(category: Category, visible: Boolean) {
         settings.setCategoryVisible(category, visible)
-        if (visible) refreshAll()
+        if (visible) refreshShownTopic(category)
+    }
+
+    /**
+     * Fetches the headlines after [category] was switched on. A refresh that is already running may have
+     * picked its sources before that, so the topic's own are then fetched beside it.
+     */
+    fun refreshShownTopic(category: Category): Job {
+        val running = refreshJob?.isActive == true
+        val refresh = refreshAll()
+        if (!running) return refresh
+        return appScope.launch {
+            val enabled = settings.currentEnabled()
+            val langs = followedLanguages.first()
+            val gate = Semaphore(MAX_PARALLEL_FETCHES)
+            coroutineScope {
+                sources.value.filter { it.category == category && it.id in enabled && it.language in langs }
+                    .map { src -> async { gate.withPermit { runCatching { fetchSource(src) } } } }
+                    .awaitAll()
+            }
+        }
     }
 
     /** Applies catalogue upgrades (new recommended sources) for existing installs. */

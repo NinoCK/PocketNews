@@ -30,8 +30,8 @@ import java.io.FileNotFoundException
 import java.io.IOException
 
 /**
- * Read-only view of PocketNews's topics and headlines for other apps, guarded by
- * [BuildConfig.FEED_PERMISSION]: the launcher feed contract v2 (PocketLauncher spec §6.9,
+ * PocketNews's topics and headlines for other apps, guarded by
+ * [BuildConfig.FEED_PERMISSION]: the launcher feed contract v3 (PocketLauncher spec §6.9,
  * `docs/contracts/pocketnews-feed.md`), and v1 for clients that don't ask for v2 (the `contract`
  * parameter). Saved articles and notes are never exposed.
  *
@@ -76,6 +76,15 @@ class FeedProvider : ContentProvider() {
                         FeedSelection.topics(visible) { res.getString(it.label) }
                     }
                 }
+                MatrixCursor(columns.toTypedArray(), rows.size).apply {
+                    rows.forEach { row -> addRow(columns.map(row::value)) }
+                    setNotificationUri(ctx.contentResolver, container.feedNotifier.topicsUri)
+                }
+            }
+            FeedPath.TopicChoices -> {
+                val columns = FeedSelection.projection(projection, FeedContract.TopicChoices.COLUMNS)
+                val res = uiResources(ctx)
+                val rows = FeedSelection.topicChoices(io { container.settings.visibleCategories.first() }) { res.getString(it.label) }
                 MatrixCursor(columns.toTypedArray(), rows.size).apply {
                     rows.forEach { row -> addRow(columns.map(row::value)) }
                     setNotificationUri(ctx.contentResolver, container.feedNotifier.topicsUri)
@@ -141,6 +150,7 @@ class FeedProvider : ContentProvider() {
 
     override fun getType(uri: Uri): String? = when (FeedPath.match(uri.pathSegments)) {
         FeedPath.Topics -> "vnd.android.cursor.dir/vnd.${uri.authority}.topic"
+        FeedPath.TopicChoices -> "vnd.android.cursor.dir/vnd.${uri.authority}.topic_choice"
         FeedPath.Headlines -> "vnd.android.cursor.dir/vnd.${uri.authority}.headline"
         is FeedPath.Thumbnail -> FeedContract.THUMBNAIL_MIME_TYPE
         FeedPath.Unknown -> null
@@ -195,8 +205,23 @@ class FeedProvider : ContentProvider() {
                 val id = arg ?: extras?.getString(FeedContract.KEY_ID) ?: extras?.getString(FeedContract.EXTRA_ARTICLE_ID)
                 Bundle().apply { putBoolean(FeedContract.KEY_SAVED, io { save(id) }) }
             }
+            FeedContract.METHOD_SET_TOPIC -> Bundle().apply { putBoolean(FeedContract.KEY_CHANGED, setTopic(arg, extras)) }
             else -> null
         }
+    }
+
+    /** Switches a topic on or off, as the topic picker does; one switched on is fetched right away. */
+    private fun setTopic(id: String?, extras: Bundle?): Boolean {
+        val category = (TopicFilter.parse(id) as? TopicFilter.One)?.category ?: return false
+        if (extras == null || !extras.containsKey(FeedContract.KEY_ENABLED)) return false
+        val enabled = extras.getBoolean(FeedContract.KEY_ENABLED)
+        val changed = io {
+            val was = category in container.settings.visibleCategories.first()
+            if (was != enabled) container.settings.setCategoryVisible(category, enabled)
+            was != enabled
+        }
+        if (changed && enabled) refreshJob = onMainThread { container.repository.refreshShownTopic(category) }
+        return true
     }
 
     private suspend fun info(): Bundle = Bundle().apply {

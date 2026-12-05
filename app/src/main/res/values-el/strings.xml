@@ -188,7 +188,12 @@
 
     <!-- v1.2: topics -->
     <string name="topics_title">Θέματα</string>
-    <string name="topics_message">Διαλέξτε ποιες ενότητες εμφανίζονται ως καρτέλες. Τα κρυμμένα θέματα δεν εμφανίζονται στις ειδήσεις σας και οι πηγές τους δεν κατεβαίνουν.</string>
+    <string name="topics_message">Διαλέξτε ποιες ενότητες εμφανίζονται ως καρτέλες και σύρετέ τις στη σειρά που θέλετε. Τα κρυμμένα θέματα δεν εμφανίζονται στις ειδήσεις σας και οι πηγές τους δεν κατεβαίνουν.</string>
+    <string name="topics_sync">Συγχρονισμός με το PocketLauncher</string>
+    <string name="topics_synced">Ο πίνακας ειδήσεών του δείχνει τα ίδια θέματα, με την ίδια σειρά.</string>
+    <string name="topics_not_synced">Ο πίνακας ειδήσεών του έχει δικά του θέματα και σειρά.</string>
+    <string name="topics_move_up">Μετακίνηση προς τα επάνω</string>
+    <string name="topics_move_down">Μετακίνηση προς τα κάτω</string>
     <string name="topics_edit">Επιλογή θεμάτων</string>
     <string name="topics_all_shown">Εμφανίζονται όλα τα θέματα</string>
     <string name="settings_topics">Θέματα</string>

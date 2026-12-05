@@ -41,7 +41,7 @@ data class FeedUiState(
     val categories: List<Category> = Category.entries,
 )
 
-private data class Followed(val languages: Set<NewsLanguage>, val categories: Set<Category>)
+private data class Followed(val languages: Set<NewsLanguage>, val categories: List<Category>)
 
 fun String.searchFold(): String =
     Normalizer.normalize(lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
@@ -61,7 +61,7 @@ class FeedViewModel(
         }
     }
 
-    private val followed = combine(repo.followedLanguages, repo.visibleCategories) { l, c -> Followed(l, c) }
+    private val followed = combine(repo.followedLanguages, repo.topics) { l, t -> Followed(l, t.visible) }
 
     private val filtered = combine(repo.feed, filters, followed) { articles, f0, fol ->
         // Filters pointing at a language/topic the user no longer follows fall back to "All".
@@ -93,7 +93,7 @@ class FeedViewModel(
             },
             hasAnyHeadlines = any,
             languages = fl.second.languages.sortedBy { it.ordinal },
-            categories = fl.second.categories.sortedBy { it.ordinal },
+            categories = fl.second.categories,
         )
     }.combine(settings.settings) { s, app -> s.copy(loadImages = app.loadMissingImages) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FeedUiState())

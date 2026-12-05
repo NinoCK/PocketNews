@@ -41,7 +41,8 @@ Updates install over earlier versions without losing saved stories.
   (contract version 2) it can mirror the Headlines screen exactly: the same tabs in the same
   order with PocketNews's own labels, each holding what that tab shows here, in the languages and
   with the language filter you chose; it updates as soon as you change them. Since 1.5.0
-  (version 3) it can also choose the topics, for both apps at once. Saved stories and
+  (version 3) it can also choose the topics, and since 1.6.0 (version 4) their order, for both apps at
+  once or, with syncing off, for the launcher alone. Saved stories and
   notes are never shared. The contract is described in
   [docs/contracts/pocketnews-feed.md](docs/contracts/pocketnews-feed.md).
 - UI in **English, Greek and French** (Android 13+ lets you choose per app in Settings),

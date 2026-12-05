@@ -9,6 +9,7 @@ import com.pocketnews.app.data.feed.ParsedFeed
 import com.pocketnews.app.data.feed.SourceCatalog
 import com.pocketnews.app.data.model.Article
 import com.pocketnews.app.data.model.Category
+import com.pocketnews.app.data.model.TopicTabs
 import com.pocketnews.app.data.model.ContentStatus
 import com.pocketnews.app.data.model.NewsLanguage
 import com.pocketnews.app.data.model.NewsSource
@@ -81,17 +82,32 @@ class NewsRepository(
 
     val visibleCategories: Flow<Set<Category>> = settings.visibleCategories
 
-    /** Shows/hides a topic; a newly shown topic is fetched right away. */
-    suspend fun setCategoryVisible(category: Category, visible: Boolean) {
-        settings.setCategoryVisible(category, visible)
-        if (visible) refreshShownTopic(category)
+    val topics: Flow<TopicTabs> = settings.topics
+
+    val fetchedCategories: Flow<Set<Category>> = settings.fetchedCategories
+
+    /**
+     * Changes the app's topics (shown or hidden, their order), or with [panel] the launcher panel's. Topics newly
+     * shown are fetched right away: the refresh is returned.
+     */
+    suspend fun changeTopics(panel: Boolean = false, change: (TopicTabs) -> TopicTabs): Job? =
+        fetchingNewTopics { settings.changeTopics(panel, change) }
+
+    /** Whether the launcher's panel shows the app's topics. */
+    suspend fun setTopicsSynced(synced: Boolean): Job? = fetchingNewTopics { settings.setTopicsSynced(synced) }
+
+    private suspend fun fetchingNewTopics(edit: suspend () -> Unit): Job? {
+        val before = settings.fetchedCategories.first()
+        edit()
+        val added = settings.fetchedCategories.first() - before
+        return if (added.isEmpty()) null else refreshShownTopics(added)
     }
 
     /**
-     * Fetches the headlines after [category] was switched on. A refresh that is already running may have
-     * picked its sources before that, so the topic's own are then fetched beside it.
+     * Fetches the headlines after [added] were switched on. A refresh that is already running may have
+     * picked its sources before that, so the topics' own are then fetched beside it.
      */
-    fun refreshShownTopic(category: Category): Job {
+    private fun refreshShownTopics(added: Set<Category>): Job {
         val running = refreshJob?.isActive == true
         val refresh = refreshAll()
         if (!running) return refresh
@@ -100,7 +116,7 @@ class NewsRepository(
             val langs = followedLanguages.first()
             val gate = Semaphore(MAX_PARALLEL_FETCHES)
             coroutineScope {
-                sources.value.filter { it.category == category && it.id in enabled && it.language in langs }
+                sources.value.filter { it.category in added && it.id in enabled && it.language in langs }
                     .map { src -> async { gate.withPermit { runCatching { fetchSource(src) } } } }
                     .awaitAll()
             }
@@ -161,13 +177,14 @@ class NewsRepository(
     private var refreshJob: Job? = null
 
     /** Refreshes every enabled source in the background. Safe to call repeatedly. */
+    @Synchronized
     fun refreshAll(): Job {
         refreshJob?.takeIf { it.isActive }?.let { return it }
         return appScope.launch {
             settings.migrateCatalog()
             val enabled = settings.currentEnabled()
             val langs = followedLanguages.first()
-            val cats = visibleCategories.first()
+            val cats = settings.fetchedCategories.first()
             val targets = sources.value.filter { it.id in enabled && it.language in langs && it.category in cats }
             _refresh.value = RefreshState(running = true, total = targets.size)
             val failed = ConcurrentHashMap.newKeySet<String>()

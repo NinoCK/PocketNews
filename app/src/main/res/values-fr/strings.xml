@@ -192,7 +192,12 @@
 
     <!-- v1.2: topics -->
     <string name="topics_title">Thèmes</string>
-    <string name="topics_message">Choisissez les rubriques affichées en onglets. Les thèmes masqués sont exclus de vos titres et leurs sources ne sont pas téléchargées.</string>
+    <string name="topics_message">Choisissez les rubriques affichées en onglets et faites-les glisser dans l\'ordre voulu. Les thèmes masqués sont exclus de vos titres et leurs sources ne sont pas téléchargées.</string>
+    <string name="topics_sync">Synchroniser avec PocketLauncher</string>
+    <string name="topics_synced">Son panneau Actualités affiche les mêmes thèmes, dans le même ordre.</string>
+    <string name="topics_not_synced">Son panneau Actualités a ses propres thèmes et son propre ordre.</string>
+    <string name="topics_move_up">Déplacer vers le haut</string>
+    <string name="topics_move_down">Déplacer vers le bas</string>
     <string name="topics_edit">Choisir les thèmes</string>
     <string name="topics_all_shown">Tous les thèmes affichés</string>
     <string name="settings_topics">Thèmes</string>

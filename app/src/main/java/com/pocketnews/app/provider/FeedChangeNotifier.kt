@@ -70,7 +70,8 @@ class FeedChangeNotifier(
     /** Emits true when topics changed (headlines may have too), false when only headlines did. */
     private fun changes(): Flow<Boolean> = merge(
         repository.refreshState.map { it.running }.distinctUntilChanged().drop(1).map { false },
-        settings.visibleCategories.drop(1).map { true },
+        settings.panelTopics.drop(1).map { true },
+        settings.topicsSynced.drop(1).map { true },
         settings.enabledSourceIds.drop(1).map { false },
         settings.followedLanguages.drop(1).map { false },
         // Version 2's tabs show only the language the Headlines screen is filtered to.

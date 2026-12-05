@@ -75,6 +75,9 @@
     </application>
 
     <queries>
+        <!-- The topic picker offers to sync with PocketLauncher's News panel when it is installed. -->
+        <package android:name="io.github.ninock.pocketlauncher" />
+        <package android:name="io.github.ninock.pocketlauncher.debug" />
         <intent>
             <action android:name="android.support.customtabs.action.CustomTabsService" />
         </intent>

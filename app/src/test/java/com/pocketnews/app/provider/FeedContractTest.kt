@@ -13,7 +13,7 @@ class FeedContractTest {
 
     /** These strings are what PocketLauncher uses (spec §6.9); a rename here breaks it. */
     @Test fun namesMatchTheSpec() {
-        assertEquals(3, FeedContract.VERSION)
+        assertEquals(4, FeedContract.VERSION)
         assertEquals("com.pocketnews.permission.READ_FEED", FeedContract.PERMISSION_READ_FEED)
         assertEquals("com.pocketnews.debug.permission.READ_FEED", FeedContract.PERMISSION_READ_FEED_DEBUG)
         assertEquals("com.pocketnews.app.feed", FeedContract.authority("com.pocketnews.app"))
@@ -57,6 +57,13 @@ class FeedContractTest {
         assertEquals(FeedPath.TopicChoices, FeedPath.match(listOf("topic_choices")))
     }
 
+    /** Version 4's additions: the topics' order, and syncing them. */
+    @Test fun versionFourNames() {
+        assertEquals("set_topic_order", FeedContract.METHOD_SET_TOPIC_ORDER)
+        assertEquals("set_topics_synced", FeedContract.METHOD_SET_TOPICS_SYNCED)
+        assertEquals("topics_synced", FeedContract.KEY_TOPICS_SYNCED)
+    }
+
     @Test fun contractParameter() {
         // Left out, or anything but a whole number from 2 up: version 1, as before.
         assertEquals(1, parseContract(null))
@@ -69,7 +76,7 @@ class FeedContractTest {
         assertEquals(2, parseContract("2"))
         assertEquals(2, parseContract(" 2 "))
         // A newer client gets the newest this provider knows.
-        assertEquals(FeedContract.VERSION, parseContract("4"))
+        assertEquals(FeedContract.VERSION, parseContract("5"))
         assertEquals(FeedContract.VERSION, parseContract("99999999999"))
     }
 

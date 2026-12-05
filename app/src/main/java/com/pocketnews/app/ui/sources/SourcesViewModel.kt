@@ -56,7 +56,7 @@ class SourcesViewModel(private val repo: NewsRepository) : ViewModel() {
     private val pinned = MutableStateFlow<Set<String>?>(null)
 
     private val filters = combine(language, query, pinned) { l, q, p -> SourceFilters(l, q, p) }
-    private val following = combine(repo.followedLanguages, repo.visibleCategories) { l, c -> Following(l, c) }
+    private val following = combine(repo.followedLanguages, repo.fetchedCategories) { l, c -> Following(l, c) }
 
     val state: StateFlow<SourcesUiState> =
         combine(repo.sources, repo.enabledSourceIds, filters, following) { all, enabled, f, fol ->

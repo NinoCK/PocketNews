@@ -1,7 +1,8 @@
-# PocketNews feed contract, version 3
+# PocketNews feed contract, version 4
 
 PocketNews shares its topics and headlines with other apps so a launcher (PocketLauncher's News
-tab) can draw them itself: version 1 since PocketNews 1.3.0, version 2 since 1.4.0, version 3 since 1.5.0. This is the
+tab) can draw them itself: version 1 since PocketNews 1.3.0, version 2 since 1.4.0, version 3 since 1.5.0,
+version 4 since 1.6.0. This is the
 contract as implemented; it follows PocketLauncher's design spec §6.9. The names and values in
 `app/src/main/java/com/pocketnews/app/provider/FeedContract.kt` are the source of truth, and
 `FeedContractTest` pins them.
@@ -15,20 +16,25 @@ Version 3 lets a client choose the topics too: it lists every topic with whether
 switches one on or off. It is PocketNews's own setting, so a choice made in either app shows in both.
 The rows of version 2's URIs are the same in version 3.
 
+Version 4 adds the topics' order, and syncing. While synced (the default) other apps show PocketNews's
+own topics, and changes made there are PocketNews's. Otherwise they have a choice and order of their own,
+which PocketNews keeps: the topics, topic choices and headlines URIs and `set_topic` then follow that one,
+and the sources of both are downloaded. The app's topic picker has the same switch.
+
 Only public data is shared: topics and headlines. Saved articles and notes are never exposed.
 
 ## At a glance
 
 | What | Value |
 | --- | --- |
-| Contract version | `3` (from the `info` call); a client asks for version 2's rows with `contract=2` |
+| Contract version | `4` (from the `info` call); a client asks for version 2's rows with `contract=2` |
 | Permission | `com.pocketnews.permission.READ_FEED` (release), `com.pocketnews.debug.permission.READ_FEED` (debug); `protectionLevel="normal"`, declared by PocketNews |
 | Authority | the PocketNews package name + `.feed`: `com.pocketnews.app.feed` (release), `com.pocketnews.app.debug.feed` (debug) |
 | Topics (the tabs) | `content://<authority>/topics?contract=2` |
 | Topic choices | `content://<authority>/topic_choices` (version 3) |
 | Headlines | `content://<authority>/headlines?contract=2&topic=<id>&limit=<n>` |
 | Thumbnails | `content://<authority>/thumbnails/<id>` (via `openFile`) |
-| Calls | `info`, `refresh`, `save`, `set_topic` (version 3) |
+| Calls | `info`, `refresh`, `save`, `set_topic` (version 3), `set_topic_order` and `set_topics_synced` (version 4) |
 | Change notices | `notifyChange` on `content://<authority>/headlines` |
 | Open an article | action `com.pocketnews.app.action.OPEN_ARTICLE`, extras `article_id`, `link` |
 
@@ -39,9 +45,9 @@ Version 2 mirrors these rules of PocketNews's Headlines screen (`FeedScreen`, `F
 them.
 
 - **The tabs:** *All* first, then each topic the user has switched on (Settings › Topics, or the
-  sliders tab at the end of the row), always in PocketNews's own order: Top stories, World,
-  Politics, Business, Technology, Science & environment, Health, Sports, Culture. The order can't
-  be changed; hidden topics have no tab. The sliders tab only opens the topic picker, so it isn't
+  sliders tab at the end of the row), in the order the user put them in, at first: Top stories, World,
+  Politics, Business, Technology, Science & environment, Health, Sports, Culture. Hidden
+  topics have no tab. The sliders tab only opens the topic picker, so it isn't
   a tab here. The screen opens on *All*; a chosen tab whose topic is switched off falls back to it.
 - **The labels:** PocketNews's own strings in its UI language: the per-app language chosen in
   Settings › App language (Android 13+), else the system's languages; English, Greek or French,
@@ -186,7 +192,7 @@ Returns a `Bundle`:
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `contract_version` | Int | `3`: the newest version PocketNews speaks (version 1 clients only check it is at least 1) |
+| `contract_version` | Int | `4`: the newest version PocketNews speaks (version 1 clients only check it is at least 1) |
 | `last_refreshed_at` | Long | When the last refresh finished, epoch milliseconds; `0` when never (or after the cache was cleared) |
 | `refreshing` | Boolean | A refresh is running in PocketNews |
 | `ui_locale` | String | Version 2: the language of PocketNews's UI, and so of the topics' labels: `en`, `el` or `fr` (the per-app language when one is set, else the first system language PocketNews is translated into, else `en`) |
@@ -212,6 +218,17 @@ Version 3. Switches a topic on or off, exactly as PocketNews's topic picker does
 `arg`, the new state in the Boolean extra `enabled`. Returns a `Bundle` with `changed` (Boolean): `true`
 when the topic is now as asked (also when it already was), `false` for an unknown topic or without
 `enabled`. A topic switched on is fetched right away, and the change notices follow.
+
+### `set_topic_order`
+
+Version 4. Puts the topics in the order of the ids in `arg`, comma-separated (`TECH,TOP,WORLD`); topics
+left out follow in their old order. Returns `changed`: `false` without any known topic.
+
+### `set_topics_synced`
+
+Version 4. The Boolean extra `enabled`: `true` to show PocketNews's own topics, `false` for a separate
+choice and order (last time's, or at first a copy of PocketNews's). Returns `changed`. `info` says which
+it is under `topics_synced` (Boolean).
 
 ## Change notices
 

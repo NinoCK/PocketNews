@@ -1,6 +1,8 @@
 package com.pocketnews.app.data.settings
 
 import android.content.Context
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -11,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.pocketnews.app.data.feed.SourceCatalog
 import com.pocketnews.app.data.model.Category
 import com.pocketnews.app.data.model.NewsLanguage
+import com.pocketnews.app.data.model.TopicTabs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -44,6 +47,12 @@ class SettingsRepository(private val context: Context) {
         val languages = stringSetPreferencesKey("followed_languages")
         val catalogVersion = intPreferencesKey("catalog_version")
         val hiddenCategories = stringSetPreferencesKey("hidden_categories")
+        val categoryOrder = stringPreferencesKey("category_order")
+
+        /** The launcher panel's own topics, used while [panelOwn] is on (not synced). */
+        val panelOwn = booleanPreferencesKey("panel_own_topics")
+        val panelHidden = stringSetPreferencesKey("panel_hidden_categories")
+        val panelOrder = stringPreferencesKey("panel_category_order")
     }
 
     private val prefs = context.dataStore.data
@@ -70,14 +79,43 @@ class SettingsRepository(private val context: Context) {
     suspend fun currentEnabled(): Set<String> = enabledSourceIds.first()
 
     /** Topics shown as tabs (and included in the headlines). Hidden ones are left out entirely. */
-    val visibleCategories: Flow<Set<Category>> = prefs.map { p ->
-        val hidden = p[Keys.hiddenCategories].orEmpty()
-        Category.entries.filter { it.name !in hidden }.toSet()
-    }.distinctUntilChanged()
+    val topics: Flow<TopicTabs> = prefs.map { it.topics(panel = false) }.distinctUntilChanged()
+    val visibleCategories: Flow<Set<Category>> = topics.map { it.visible.toSet() }.distinctUntilChanged()
 
-    suspend fun setCategoryVisible(category: Category, visible: Boolean) = context.dataStore.edit { p ->
-        val hidden = p[Keys.hiddenCategories].orEmpty()
-        p[Keys.hiddenCategories] = if (visible) hidden - category.name else hidden + category.name
+    /** Whether the launcher's News panel shows the app's topics; otherwise it has its own choice and order. */
+    val topicsSynced: Flow<Boolean> = prefs.map { it[Keys.panelOwn] != true }.distinctUntilChanged()
+
+    /** The topics of the launcher's News panel: the app's own while synced. */
+    val panelTopics: Flow<TopicTabs> = prefs.map { it.topics(panel = true) }.distinctUntilChanged()
+
+    /** The topics whose sources are downloaded: shown in the app or in the launcher's panel. */
+    val fetchedCategories: Flow<Set<Category>> =
+        prefs.map { (it.topics(panel = false).visible + it.topics(panel = true).visible).toSet() }.distinctUntilChanged()
+
+    private fun Preferences.topics(panel: Boolean): TopicTabs =
+        if (panel && this[Keys.panelOwn] == true) TopicTabs.of(this[Keys.panelOrder], this[Keys.panelHidden])
+        else TopicTabs.of(this[Keys.categoryOrder], this[Keys.hiddenCategories])
+
+    private fun MutablePreferences.storePanel(topics: TopicTabs) {
+        this[Keys.panelOrder] = topics.order.joinToString(",") { it.name }
+        this[Keys.panelHidden] = topics.hidden.map { it.name }.toSet()
+    }
+
+    /** Changes the app's topics, or with [panel] the launcher panel's (the same ones while synced). */
+    suspend fun changeTopics(panel: Boolean, change: (TopicTabs) -> TopicTabs) = context.dataStore.edit { p ->
+        val next = change(p.topics(panel))
+        if (panel && p[Keys.panelOwn] == true) {
+            p.storePanel(next)
+        } else {
+            p[Keys.categoryOrder] = next.order.joinToString(",") { it.name }
+            p[Keys.hiddenCategories] = next.hidden.map { it.name }.toSet()
+        }
+    }
+
+    /** Unsyncing brings back the panel's own topics from last time, or starts them as a copy of the app's. */
+    suspend fun setTopicsSynced(synced: Boolean) = context.dataStore.edit { p ->
+        if (!synced && p[Keys.panelOrder] == null) p.storePanel(p.topics(panel = false))
+        p[Keys.panelOwn] = !synced
     }
 
     /** Languages the user follows ("My languages"). */

@@ -6,6 +6,7 @@ import com.pocketnews.app.data.model.Category
 import com.pocketnews.app.data.model.NewsLanguage
 import com.pocketnews.app.data.model.NewsSource
 import com.pocketnews.app.data.model.Region
+import com.pocketnews.app.data.model.TopicTabs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -53,7 +54,7 @@ class FeedSelectionTest {
 
     /** Version 3: the topic picker lists every topic, hidden ones too, in the app's order. */
     @Test fun topicChoicesListEveryTopicWithItsState() {
-        val rows = FeedSelection.topicChoices(setOf(Category.TOP, Category.TECH)) { it.name.lowercase() }
+        val rows = FeedSelection.topicChoices(TopicTabs(hidden = Category.entries.toSet() - Category.TOP - Category.TECH)) { it.name.lowercase() }
         assertEquals(Category.entries.map { it.name }, rows.map { it.value("id") })
         assertEquals(Category.entries.indices.toList(), rows.map { it.value("position") })
         assertEquals("tech", rows.first { it.topic.id == "TECH" }.value("label"))
@@ -105,17 +106,28 @@ class FeedSelectionTest {
     }
 
     @Test fun topicsInTabOrderWithGaplessPositions() {
-        val visible = setOf(Category.TECH, Category.TOP, Category.CULTURE, Category.WORLD)
+        val visible = listOf(Category.TOP, Category.WORLD, Category.TECH, Category.CULTURE)
         val rows = FeedSelection.topics(visible) { "label-${it.name.lowercase()}" }
         assertEquals(listOf("TOP", "WORLD", "TECH", "CULTURE"), rows.map { it.id })
         assertEquals(listOf(0, 1, 2, 3), rows.map { it.position })
         assertEquals("label-tech", rows[2].label)
         assertEquals(listOf("TECH", "label-tech", 2), FeedContract.Topics.COLUMNS.map { rows[2].value(it) })
-        assertTrue(FeedSelection.topics(emptySet()) { it.name }.isEmpty())
+        assertTrue(FeedSelection.topics(emptyList()) { it.name }.isEmpty())
+    }
+
+    @Test fun topicTabsKeepTheUsersOrder() {
+        val tabs = TopicTabs.of("TECH,gone,TOP", setOf("WORLD", "gone"))
+        assertEquals(Category.entries.toSet(), tabs.order.toSet())
+        assertEquals(listOf(Category.TECH, Category.TOP, Category.WORLD), tabs.order.take(3))
+        assertEquals(listOf(Category.TECH, Category.TOP, Category.POLITICS), tabs.visible.take(3))
+        assertEquals("nothing stored: the app's own order", TopicTabs(), TopicTabs.of(null, null))
+        assertEquals(Category.WORLD, tabs.with(Category.WORLD, true).visible[2])
+        assertEquals(Category.CULTURE, tabs.ordered(listOf(Category.CULTURE)).order.first())
+        assertEquals(listOf("TECH", "TOP"), FeedSelection.topicChoices(tabs) { it.name }.take(2).map { it.topic.id })
     }
 
     @Test fun topicIdsRoundTripThroughTheTopicParameter() {
-        FeedSelection.topics(Category.entries.toSet()) { it.name }.forEach { row ->
+        FeedSelection.topics(Category.entries) { it.name }.forEach { row ->
             assertEquals(TopicFilter.One(Category.valueOf(row.id)), TopicFilter.parse(row.id))
         }
     }
@@ -123,18 +135,18 @@ class FeedSelectionTest {
     // ── Version 2: the Headlines screen's tabs and what each shows ─────────────
 
     @Test fun tabsStartWithAllThenTheTopicsInTabOrder() {
-        val visible = setOf(Category.TECH, Category.TOP, Category.CULTURE, Category.WORLD)
+        val visible = listOf(Category.TOP, Category.WORLD, Category.TECH, Category.CULTURE)
         val rows = FeedSelection.tabs(visible, "Όλα") { "label-${it.name.lowercase()}" }
         assertEquals(listOf("ALL", "TOP", "WORLD", "TECH", "CULTURE"), rows.map { it.id })
         assertEquals(listOf(0, 1, 2, 3, 4), rows.map { it.position })
         assertEquals(listOf("Όλα", "label-top", "label-world", "label-tech", "label-culture"), rows.map { it.label })
         assertEquals(listOf("ALL", "Όλα", 0), FeedContract.Topics.COLUMNS.map { rows[0].value(it) })
         // Every topic hidden: the screen still has its All tab.
-        assertEquals(listOf(TopicRow("ALL", "All", 0)), FeedSelection.tabs(emptySet(), "All") { it.name })
+        assertEquals(listOf(TopicRow("ALL", "All", 0)), FeedSelection.tabs(emptyList(), "All") { it.name })
     }
 
     @Test fun tabIdsRoundTripThroughTheTopicParameter() {
-        val rows = FeedSelection.tabs(Category.entries.toSet(), "All") { it.name }
+        val rows = FeedSelection.tabs(Category.entries, "All") { it.name }
         assertEquals(TopicFilter.All, TopicFilter.parse(rows.first().id))
         rows.drop(1).forEach { row -> assertEquals(TopicFilter.One(Category.valueOf(row.id)), TopicFilter.parse(row.id)) }
     }

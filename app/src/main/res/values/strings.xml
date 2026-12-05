@@ -190,7 +190,12 @@
 
     <!-- v1.2: topics -->
     <string name="topics_title">Topics</string>
-    <string name="topics_message">Choose the sections shown as tabs. Hidden topics are left out of your headlines and their sources aren\'t downloaded.</string>
+    <string name="topics_message">Choose the sections shown as tabs, and drag them into the order you like. Hidden topics are left out of your headlines and their sources aren\'t downloaded.</string>
+    <string name="topics_sync">Sync with PocketLauncher</string>
+    <string name="topics_synced">Its News panel shows the same topics, in the same order.</string>
+    <string name="topics_not_synced">Its News panel has its own topics and order.</string>
+    <string name="topics_move_up">Move up</string>
+    <string name="topics_move_down">Move down</string>
     <string name="topics_edit">Choose topics</string>
     <string name="topics_all_shown">All topics shown</string>
     <string name="settings_topics">Topics</string>

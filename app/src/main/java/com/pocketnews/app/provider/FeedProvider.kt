@@ -19,7 +19,9 @@ import com.pocketnews.app.AppContainer
 import com.pocketnews.app.BuildConfig
 import com.pocketnews.app.R
 import com.pocketnews.app.appContainer
+import com.pocketnews.app.data.NewsRepository
 import com.pocketnews.app.data.feed.SourceCatalog
+import com.pocketnews.app.data.model.TopicTabs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -31,7 +33,7 @@ import java.io.IOException
 
 /**
  * PocketNews's topics and headlines for other apps, guarded by
- * [BuildConfig.FEED_PERMISSION]: the launcher feed contract v3 (PocketLauncher spec §6.9,
+ * [BuildConfig.FEED_PERMISSION]: the launcher feed contract v4 (PocketLauncher spec §6.9,
  * `docs/contracts/pocketnews-feed.md`), and v1 for clients that don't ask for v2 (the `contract`
  * parameter). Saved articles and notes are never exposed.
  *
@@ -69,7 +71,7 @@ class FeedProvider : ContentProvider() {
                 // The labels the app shows: in its own language, which may be a per-app one.
                 val res = uiResources(ctx)
                 val rows = io {
-                    val visible = container.settings.visibleCategories.first()
+                    val visible = container.settings.panelTopics.first().visible
                     if (version >= 2) {
                         FeedSelection.tabs(visible, res.getString(R.string.cat_all)) { res.getString(it.label) }
                     } else {
@@ -84,7 +86,7 @@ class FeedProvider : ContentProvider() {
             FeedPath.TopicChoices -> {
                 val columns = FeedSelection.projection(projection, FeedContract.TopicChoices.COLUMNS)
                 val res = uiResources(ctx)
-                val rows = FeedSelection.topicChoices(io { container.settings.visibleCategories.first() }) { res.getString(it.label) }
+                val rows = FeedSelection.topicChoices(io { container.settings.panelTopics.first() }) { res.getString(it.label) }
                 MatrixCursor(columns.toTypedArray(), rows.size).apply {
                     rows.forEach { row -> addRow(columns.map(row::value)) }
                     setNotificationUri(ctx.contentResolver, container.feedNotifier.topicsUri)
@@ -123,7 +125,7 @@ class FeedProvider : ContentProvider() {
         return FeedChoices(
             enabledSourceIds = settings.enabledSourceIds.first(),
             languages = languages,
-            categories = settings.visibleCategories.first(),
+            categories = settings.panelTopics.first().visible.toSet(),
             language = FeedSelection.languageFilter(settings.feedLanguage.first(), languages),
         )
     }
@@ -206,6 +208,8 @@ class FeedProvider : ContentProvider() {
                 Bundle().apply { putBoolean(FeedContract.KEY_SAVED, io { save(id) }) }
             }
             FeedContract.METHOD_SET_TOPIC -> Bundle().apply { putBoolean(FeedContract.KEY_CHANGED, setTopic(arg, extras)) }
+            FeedContract.METHOD_SET_TOPIC_ORDER -> Bundle().apply { putBoolean(FeedContract.KEY_CHANGED, setTopicOrder(arg)) }
+            FeedContract.METHOD_SET_TOPICS_SYNCED -> Bundle().apply { putBoolean(FeedContract.KEY_CHANGED, setTopicsSynced(extras)) }
             else -> null
         }
     }
@@ -213,14 +217,25 @@ class FeedProvider : ContentProvider() {
     /** Switches a topic on or off, as the topic picker does; one switched on is fetched right away. */
     private fun setTopic(id: String?, extras: Bundle?): Boolean {
         val category = (TopicFilter.parse(id) as? TopicFilter.One)?.category ?: return false
-        if (extras == null || !extras.containsKey(FeedContract.KEY_ENABLED)) return false
-        val enabled = extras.getBoolean(FeedContract.KEY_ENABLED)
-        val changed = io {
-            val was = category in container.settings.visibleCategories.first()
-            if (was != enabled) container.settings.setCategoryVisible(category, enabled)
-            was != enabled
-        }
-        if (changed && enabled) refreshJob = onMainThread { container.repository.refreshShownTopic(category) }
+        val enabled = enabled(extras) ?: return false
+        return change { changeTopics(panel = true) { it.with(category, enabled) } }
+    }
+
+    private fun setTopicOrder(ids: String?): Boolean {
+        val order = TopicTabs.categories(ids.orEmpty().split(','))
+        return order.isNotEmpty() && change { changeTopics(panel = true) { it.ordered(order) } }
+    }
+
+    private fun setTopicsSynced(extras: Bundle?): Boolean {
+        val synced = enabled(extras) ?: return false
+        return change { setTopicsSynced(synced) }
+    }
+
+    private fun enabled(extras: Bundle?): Boolean? =
+        extras?.takeIf { it.containsKey(FeedContract.KEY_ENABLED) }?.getBoolean(FeedContract.KEY_ENABLED)
+
+    private fun change(edit: suspend NewsRepository.() -> Job?): Boolean {
+        io { container.repository.edit() }?.let { refreshJob = it }
         return true
     }
 
@@ -231,6 +246,7 @@ class FeedProvider : ContentProvider() {
             FeedContract.KEY_REFRESHING,
             container.repository.refreshState.value.running || refreshJob?.isActive == true,
         )
+        putBoolean(FeedContract.KEY_TOPICS_SYNCED, container.settings.topicsSynced.first())
         val ctx = context
         if (ctx != null) {
             putString(FeedContract.KEY_UI_LOCALE, FeedSelection.uiLanguage(uiResources(ctx).configuration.locales.toLanguageTags()))

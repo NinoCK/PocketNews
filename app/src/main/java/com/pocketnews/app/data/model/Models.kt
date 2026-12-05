@@ -57,6 +57,26 @@ enum class Category(@StringRes val label: Int) {
     }
 }
 
+/** The topics as tabs: every topic in the order the user put them in, and the ones hidden. */
+data class TopicTabs(val order: List<Category> = Category.entries, val hidden: Set<Category> = emptySet()) {
+    /** The topics shown, in order. */
+    val visible: List<Category> get() = order.filter { it !in hidden }
+
+    fun with(category: Category, visible: Boolean) = copy(hidden = if (visible) hidden - category else hidden + category)
+
+    /** In the order [first]; topics it leaves out keep their order after them. */
+    fun ordered(first: List<Category>) = copy(order = (first + order).distinct())
+
+    companion object {
+        /** From the stored names: unknown ones are dropped, topics added since come last. */
+        fun of(order: String?, hidden: Set<String>?): TopicTabs = TopicTabs(hidden = categories(hidden.orEmpty()).toSet())
+            .ordered(categories(order.orEmpty().split(',')))
+
+        fun categories(names: Collection<String>): List<Category> =
+            names.mapNotNull { n -> Category.entries.firstOrNull { it.name.equals(n.trim(), ignoreCase = true) } }
+    }
+}
+
 enum class Region(@StringRes val label: Int) {
     WORLD(R.string.region_world),
     EUROPE(R.string.region_europe),

@@ -72,7 +72,7 @@ import androidx.compose.material.icons.rounded.Translate
 import com.pocketnews.app.data.model.NewsLanguage
 import com.pocketnews.app.ui.components.LanguagePickerSheet
 import com.pocketnews.app.ui.components.TopicsPickerSheet
-import com.pocketnews.app.data.model.Category
+import com.pocketnews.app.data.model.TopicTabs
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.OpenInBrowser
 import com.pocketnews.app.util.BrowserChoice
@@ -91,7 +91,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val followed by settingsRepo.followedLanguages.collectAsStateWithLifecycle(NewsLanguage.DEFAULT_SELECTED)
     if (showLanguages) LanguagePickerSheet(onDismiss = { showLanguages = false })
     var showTopics by remember { mutableStateOf(false) }
-    val visibleTopics by settingsRepo.visibleCategories.collectAsStateWithLifecycle(Category.entries.toSet())
+    val topics by settingsRepo.topics.collectAsStateWithLifecycle(TopicTabs())
     if (showTopics) TopicsPickerSheet(onDismiss = { showTopics = false })
 
     Scaffold(
@@ -158,8 +158,8 @@ fun SettingsScreen(onBack: () -> Unit) {
                         leadingContent = { Icon(Icons.Rounded.Tune, null) },
                         supportingContent = {
                             Text(
-                                if (visibleTopics.size == Category.entries.size) stringResource(R.string.topics_all_shown)
-                                else visibleTopics.sortedBy { it.ordinal }.map { stringResource(it.label) }.joinToString(" · "),
+                                if (topics.hidden.isEmpty()) stringResource(R.string.topics_all_shown)
+                                else topics.visible.map { stringResource(it.label) }.joinToString(" · "),
                             )
                         },
                         trailingContent = {

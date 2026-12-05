@@ -7,6 +7,7 @@ import com.pocketnews.app.data.model.Category
 import com.pocketnews.app.data.model.NewsLanguage
 import com.pocketnews.app.data.model.NewsSource
 import com.pocketnews.app.data.model.Region
+import com.pocketnews.app.data.model.TopicTabs
 
 /** One row of the topics URI. */
 data class TopicRow(val id: String, val label: String, val position: Int) {
@@ -70,22 +71,22 @@ data class FeedChoices(
  */
 object FeedSelection {
 
-    /** The enabled topics in the app's tab order; positions count from 0 without gaps. */
-    fun topics(visible: Set<Category>, label: (Category) -> String): List<TopicRow> =
-        Category.entries.filter { it in visible }.mapIndexed { i, c -> TopicRow(c.name, label(c), i) }
+    /** The [visible] topics in their tab order; positions count from 0 without gaps. */
+    fun topics(visible: List<Category>, label: (Category) -> String): List<TopicRow> =
+        visible.mapIndexed { i, c -> TopicRow(c.name, label(c), i) }
 
     /**
      * Version 2: the Headlines screen's tab row as `CategoryTabs` draws it: All ([allLabel]) first,
      * then the enabled topics in the app's order; positions count from 0 without gaps. The trailing
      * edit tab only opens the topic picker, so it isn't a row.
      */
-    fun tabs(visible: Set<Category>, allLabel: String, label: (Category) -> String): List<TopicRow> =
+    fun tabs(visible: List<Category>, allLabel: String, label: (Category) -> String): List<TopicRow> =
         listOf(TopicRow(FeedContract.Topics.ALL_ID, allLabel, 0)) +
             topics(visible, label).map { it.copy(position = it.position + 1) }
 
-    /** Version 3: every topic in the app's order, with whether it is switched on, as `TopicsPickerSheet` lists them. */
-    fun topicChoices(visible: Set<Category>, label: (Category) -> String): List<TopicChoiceRow> =
-        Category.entries.mapIndexed { i, c -> TopicChoiceRow(TopicRow(c.name, label(c), i), c in visible) }
+    /** Version 3: every topic in order, with whether it is switched on, as `TopicsPickerSheet` lists them. */
+    fun topicChoices(topics: TopicTabs, label: (Category) -> String): List<TopicChoiceRow> =
+        topics.order.mapIndexed { i, c -> TopicChoiceRow(TopicRow(c.name, label(c), i), c !in topics.hidden) }
 
     /**
      * Version 1: headlines from enabled sources in followed languages and visible topics,

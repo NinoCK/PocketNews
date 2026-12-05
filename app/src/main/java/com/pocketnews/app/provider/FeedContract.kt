@@ -3,7 +3,7 @@ package com.pocketnews.app.provider
 import com.pocketnews.app.data.model.Category
 
 /**
- * The launcher feed contract, version 3 (PocketLauncher spec §6.9; described for other apps in
+ * The launcher feed contract, version 4 (PocketLauncher spec §6.9; described for other apps in
  * `docs/contracts/pocketnews-feed.md`). Every name and value here is part of the contract: other
  * apps keep their own copy of these strings, so changing one breaks them.
  *
@@ -11,11 +11,13 @@ import com.pocketnews.app.data.model.Category
  * client asks for it with [PARAM_CONTRACT]; without it, the topics and headlines URIs answer as in
  * version 1, so version 1 clients see no change. Version 3 adds the topic picker: every topic with
  * whether it is on ([PATH_TOPIC_CHOICES]), and switching one ([METHOD_SET_TOPIC]).
+ * Version 4 adds their order ([METHOD_SET_TOPIC_ORDER]) and whether they are the app's own or the
+ * client's ([METHOD_SET_TOPICS_SYNCED]).
  */
 object FeedContract {
 
     /** Reported by the `info` call: the newest version this provider speaks. Bump it only when the contract changes. */
-    const val VERSION = 3
+    const val VERSION = 4
 
     /** The authority is the application id plus this suffix, so debug and release don't collide. */
     const val AUTHORITY_SUFFIX = ".feed"
@@ -93,7 +95,17 @@ object FeedContract {
     const val METHOD_SET_TOPIC = "set_topic"
     const val KEY_ENABLED = "enabled"
 
-    /** `set_topic` result key (Boolean): the topic is now as asked. */
+    /** Version 4: puts the topics in the order of the ids in `arg`, comma-separated. Result: [KEY_CHANGED]. */
+    const val METHOD_SET_TOPIC_ORDER = "set_topic_order"
+
+    /**
+     * Version 4: whether other apps show PocketNews's own topics ([KEY_ENABLED] true) or have a choice
+     * and order of their own (false). Result: [KEY_CHANGED]; `info` says which under [KEY_TOPICS_SYNCED].
+     */
+    const val METHOD_SET_TOPICS_SYNCED = "set_topics_synced"
+    const val KEY_TOPICS_SYNCED = "topics_synced"
+
+    /** Result key (Boolean) of the calls that change topics: they are now as asked. */
     const val KEY_CHANGED = "changed"
 
     /** `info` (and `refresh`) result keys: Int, Long (epoch millis, 0 = never), Boolean. */

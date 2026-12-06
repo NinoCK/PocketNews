@@ -117,10 +117,28 @@ interface FeedDao {
 
 data class ImageState(val id: String, val imageUrl: String?, val imageResolved: Boolean)
 
+/**
+ * What the Pocket card of saved stories shows of a saved story: no text and no note, so those are
+ * never read for it.
+ */
+data class SavedStory(
+    val id: String,
+    val sourceName: String,
+    val title: String,
+    val publishedAt: Long?,
+    val savedAt: Long,
+)
+
 @Dao
 interface SavedDao {
     @Query("SELECT * FROM saved_articles ORDER BY savedAt DESC")
     fun observeAll(): Flow<List<SavedArticleEntity>>
+
+    @Query("SELECT id, sourceName, title, publishedAt, savedAt FROM saved_articles ORDER BY savedAt DESC LIMIT :limit")
+    suspend fun newest(limit: Int): List<SavedStory>
+
+    @Query("SELECT id, sourceName, title, publishedAt, savedAt FROM saved_articles ORDER BY savedAt DESC LIMIT :limit")
+    fun observeNewest(limit: Int): Flow<List<SavedStory>>
 
     @Query("SELECT id FROM saved_articles")
     fun observeIds(): Flow<List<String>>

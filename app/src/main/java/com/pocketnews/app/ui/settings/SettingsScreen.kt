@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ChromeReaderMode
+import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.DarkMode
@@ -192,6 +193,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                                     if (tag.isEmpty()) LocaleList.getEmptyLocaleList() else LocaleList.forLanguageTags(tag)
                                 // The launcher's tabs show PocketNews's labels: tell it they changed.
                                 container.feedNotifier.topicsChanged()
+                                container.pocketCardsNotifier.languageChanged()
                             },
                         )
                     }
@@ -226,6 +228,19 @@ fun SettingsScreen(onBack: () -> Unit) {
                         subtitle = stringResource(R.string.settings_missing_images_sub),
                         checked = settings.loadMissingImages,
                         onChange = { scope.launch { settingsRepo.setLoadMissingImages(it) } },
+                    )
+                }
+            }
+
+            item {
+                SettingsGroup(stringResource(R.string.settings_launcher)) {
+                    val showSaved by settingsRepo.pocketCardsEnabled.collectAsStateWithLifecycle(false)
+                    SwitchRow(
+                        icon = Icons.Rounded.Bookmark,
+                        title = stringResource(R.string.settings_pocket_cards),
+                        subtitle = stringResource(R.string.settings_pocket_cards_sub),
+                        checked = showSaved,
+                        onChange = { scope.launch { settingsRepo.setPocketCardsEnabled(it) } },
                     )
                 }
             }

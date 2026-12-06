@@ -207,4 +207,11 @@
     <!-- v1.3: headlines shared with launchers -->
     <string name="permission_read_feed_label">lire les titres de PocketNews</string>
     <string name="permission_read_feed_description">Permet à l\'application d\'afficher les thèmes et les titres que vous suivez dans PocketNews, de choisir les thèmes affichés, de demander à PocketNews de les actualiser et d\'enregistrer des articles pour plus tard. Vos articles enregistrés et vos notes ne sont pas partagés.</string>
+
+    <!-- Pocket cards: saved stories on PocketLauncher's panel -->
+    <string name="settings_pocket_cards">Afficher les articles enregistrés dans PocketLauncher</string>
+    <string name="settings_pocket_cards_sub">Son panneau montre vos articles enregistrés les plus récents. Les notes ne sont jamais partagées.</string>
+    <string name="pocketcards_saved_title">Articles enregistrés</string>
+    <string name="pocketcards_saved_empty">Rien d\'enregistré pour le moment</string>
+    <string name="pocketcards_open_saved">Ouvrir les enregistrés</string>
 </resources>

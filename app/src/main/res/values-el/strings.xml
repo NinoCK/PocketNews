@@ -203,4 +203,11 @@
     <!-- v1.3: headlines shared with launchers -->
     <string name="permission_read_feed_label">ανάγνωση των ειδήσεων του PocketNews</string>
     <string name="permission_read_feed_description">Επιτρέπει στην εφαρμογή να δείχνει τα θέματα και τις ειδήσεις που παρακολουθείτε στο PocketNews, να επιλέγει ποια θέματα εμφανίζονται, να ζητά από το PocketNews να τις ανανεώνει και να αποθηκεύει άρθρα για αργότερα. Τα αποθηκευμένα άρθρα και οι σημειώσεις σας δεν κοινοποιούνται.</string>
+
+    <!-- Pocket cards: saved stories on PocketLauncher's panel -->
+    <string name="settings_pocket_cards">Εμφάνιση αποθηκευμένων άρθρων στο PocketLauncher</string>
+    <string name="settings_pocket_cards_sub">Ο πίνακάς του δείχνει τα πιο πρόσφατα αποθηκευμένα άρθρα σας. Οι σημειώσεις δεν κοινοποιούνται ποτέ.</string>
+    <string name="pocketcards_saved_title">Αποθηκευμένα άρθρα</string>
+    <string name="pocketcards_saved_empty">Δεν έχετε αποθηκεύσει τίποτα ακόμη</string>
+    <string name="pocketcards_open_saved">Άνοιγμα αποθηκευμένων</string>
 </resources>

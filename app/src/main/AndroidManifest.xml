@@ -72,10 +72,28 @@
             android:authorities="${applicationId}.feed"
             android:exported="true"
             android:permission="${feedPermission}" />
+
+        <!-- One card of saved stories for the home app (Pocket cards contract v1, docs/contracts/pocket-cards.md).
+             No permission attribute on purpose: every call checks that its caller is the default home app,
+             and the reply is empty until the user switches the card on in Settings. -->
+        <provider
+            android:name=".pocketcards.PocketCardsProvider"
+            android:authorities="${applicationId}.pocketcards"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider">
+            <intent-filter>
+                <action android:name="io.github.ninock.pocket.action.POCKET_CARDS" />
+            </intent-filter>
+        </provider>
     </application>
 
     <queries>
         <!-- The topic picker offers to sync with PocketLauncher's News panel when it is installed. -->
+        <!-- The Pocket cards provider finds the default home app, the only one it answers. -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
         <package android:name="io.github.ninock.pocketlauncher" />
         <package android:name="io.github.ninock.pocketlauncher.debug" />
         <intent>

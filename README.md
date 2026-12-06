@@ -42,9 +42,14 @@ Updates install over earlier versions without losing saved stories.
   order with PocketNews's own labels, each holding what that tab shows here, in the languages and
   with the language filter you chose; it updates as soon as you change them. Since 1.5.0
   (version 3) it can also choose the topics, and since 1.6.0 (version 4) their order, for both apps at
-  once or, with syncing off, for the launcher alone. Saved stories and
-  notes are never shared. The contract is described in
+  once or, with syncing off, for the launcher alone. The feed never includes saved stories or notes. The contract is described in
   [docs/contracts/pocketnews-feed.md](docs/contracts/pocketnews-feed.md).
+- **A card of saved stories for PocketLauncher (opt-in):** your saved stories are private, so they are shared
+  only if you switch on Settings → PocketLauncher → *Show saved stories in PocketLauncher* (off by default). Then
+  only the phone's home app (PocketLauncher) can ask PocketNews for a "Saved stories" card for its panel: the newest
+  five saved stories with source, time and, when PocketNews already has one, the picture; a tap opens the story
+  here, and *Open saved* opens the Saved list. Notes and the stories' text are never shared. Described in
+  [docs/contracts/pocket-cards.md](docs/contracts/pocket-cards.md).
 - UI in **English, Greek and French** (Android 13+ lets you choose per app in Settings),
   light/dark theme, optional wallpaper (dynamic) colours.
 
@@ -95,6 +100,8 @@ app/src/main/java/com/pocketnews/app/
   data/db/Database.kt           Room tables (headlines cache, saved articles, custom feeds)
   provider/                     launcher feed: FeedProvider (topics, headlines, thumbnails, calls),
                                 FeedContract (every shared name), change notices
+  pocketcards/                  the opt-in "Saved stories" Pocket card for the home app: PocketCardsProvider,
+                                PocketCardsContract (every shared name), change notices
   ReaderActivity.kt             reader-only screen other apps open with OPEN_ARTICLE
   ui/…                          Compose screens: feed, sources, saved, reader, settings
 ```

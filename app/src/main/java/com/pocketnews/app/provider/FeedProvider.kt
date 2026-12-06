@@ -130,26 +130,6 @@ class FeedProvider : ContentProvider() {
         )
     }
 
-    /**
-     * The resources of PocketNews's own UI: in its per-app language when one is set (Settings ›
-     * App language, Android 13+), else the system's, as its screens are. Asked of [LocaleManager]
-     * on every call rather than taken from the process, so a language just chosen is used at once.
-     *
-     * AppBundleLocaleChanges: this changes no language, it reads the strings of the one the user
-     * picked; PocketNews ships as APKs holding all three translations (`localeFilters`).
-     */
-    @SuppressLint("AppBundleLocaleChanges")
-    private fun uiResources(ctx: Context): Resources {
-        val appLocales = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            runCatching { ctx.getSystemService(LocaleManager::class.java)?.applicationLocales }.getOrNull()
-        } else {
-            null
-        }
-        if (appLocales == null || appLocales.isEmpty) return ctx.resources
-        val config = Configuration(ctx.resources.configuration).apply { setLocales(appLocales) }
-        return ctx.createConfigurationContext(config).resources
-    }
-
     override fun getType(uri: Uri): String? = when (FeedPath.match(uri.pathSegments)) {
         FeedPath.Topics -> "vnd.android.cursor.dir/vnd.${uri.authority}.topic"
         FeedPath.TopicChoices -> "vnd.android.cursor.dir/vnd.${uri.authority}.topic_choice"
@@ -311,4 +291,24 @@ class FeedProvider : ContentProvider() {
 
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int =
         throw UnsupportedOperationException("Read-only")
+}
+
+/**
+ * The resources of PocketNews's own UI: in its per-app language when one is set (Settings ›
+ * App language, Android 13+), else the system's, as its screens are. Asked of [LocaleManager]
+ * on every call rather than taken from the process, so a language just chosen is used at once.
+ *
+ * AppBundleLocaleChanges: this changes no language, it reads the strings of the one the user
+ * picked; PocketNews ships as APKs holding all three translations (`localeFilters`).
+ */
+@SuppressLint("AppBundleLocaleChanges")
+internal fun uiResources(ctx: Context): Resources {
+    val appLocales = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        runCatching { ctx.getSystemService(LocaleManager::class.java)?.applicationLocales }.getOrNull()
+    } else {
+        null
+    }
+    if (appLocales == null || appLocales.isEmpty) return ctx.resources
+    val config = Configuration(ctx.resources.configuration).apply { setLocales(appLocales) }
+    return ctx.createConfigurationContext(config).resources
 }

@@ -14,6 +14,7 @@ import com.pocketnews.app.data.NewsRepository
 import com.pocketnews.app.data.db.PocketNewsDatabase
 import com.pocketnews.app.data.net.Http
 import com.pocketnews.app.data.settings.SettingsRepository
+import com.pocketnews.app.pocketcards.PocketCardsNotifier
 import com.pocketnews.app.provider.FeedChangeNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,8 @@ class AppContainer(context: Context) {
     val repository = NewsRepository(database, http, settings, appScope)
     /** Change notices for the launcher feed provider. */
     val feedNotifier = FeedChangeNotifier(context, repository, settings, database, appScope)
+    /** Change notices for the Pocket cards provider. */
+    val pocketCardsNotifier = PocketCardsNotifier(context, settings, database, appScope)
 }
 
 class PocketNewsApplication : Application(), SingletonImageLoader.Factory {
@@ -44,6 +47,7 @@ class PocketNewsApplication : Application(), SingletonImageLoader.Factory {
         container.appScope.launch { container.repository.migrate() }
         container.repository.retryPendingDownloads()
         container.feedNotifier.start()
+        container.pocketCardsNotifier.start()
     }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =

@@ -53,6 +53,9 @@ class SettingsRepository(private val context: Context) {
         val panelOwn = booleanPreferencesKey("panel_own_topics")
         val panelHidden = stringSetPreferencesKey("panel_hidden_categories")
         val panelOrder = stringPreferencesKey("panel_category_order")
+
+        /** Whether PocketLauncher's panel may show the newest saved stories (Pocket cards). Off until the user says so. */
+        val pocketCards = booleanPreferencesKey("pocket_cards_saved")
     }
 
     private val prefs = context.dataStore.data
@@ -117,6 +120,11 @@ class SettingsRepository(private val context: Context) {
         if (!synced && p[Keys.panelOrder] == null) p.storePanel(p.topics(panel = false))
         p[Keys.panelOwn] = !synced
     }
+
+    /** Whether the Pocket card of saved stories is offered to the home app; off by default, saved stories are private. */
+    val pocketCardsEnabled: Flow<Boolean> = prefs.map { it[Keys.pocketCards] ?: false }.distinctUntilChanged()
+
+    suspend fun setPocketCardsEnabled(on: Boolean) = context.dataStore.edit { it[Keys.pocketCards] = on }
 
     /** Languages the user follows ("My languages"). */
     val followedLanguages: Flow<Set<NewsLanguage>> = prefs.map { p ->

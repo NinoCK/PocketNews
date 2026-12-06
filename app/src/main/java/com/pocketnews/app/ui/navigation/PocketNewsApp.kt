@@ -55,6 +55,7 @@ import com.pocketnews.app.R
 import com.pocketnews.app.appContainer
 import com.pocketnews.app.data.model.Article
 import com.pocketnews.app.data.settings.OpenMode
+import com.pocketnews.app.pocketcards.SavedRequest
 import com.pocketnews.app.ui.feed.FeedScreen
 import com.pocketnews.app.ui.reader.ReaderScreen
 import com.pocketnews.app.ui.saved.SavedScreen
@@ -87,7 +88,13 @@ private fun NavHostController.switchTab(tab: Tab) = navigate(tab.route) {
 }
 
 @Composable
-fun PocketNewsApp(openMode: OpenMode, sharedUrl: String?, onSharedUrlHandled: () -> Unit) {
+fun PocketNewsApp(
+    openMode: OpenMode,
+    sharedUrl: String?,
+    onSharedUrlHandled: () -> Unit,
+    savedRequest: SavedRequest?,
+    onSavedRequestHandled: () -> Unit,
+) {
     val nav = rememberNavController()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -125,6 +132,14 @@ fun PocketNewsApp(openMode: OpenMode, sharedUrl: String?, onSharedUrlHandled: ()
                 if (result == SnackbarResult.ActionPerformed) nav.navigate(ReaderRoute(saved.id))
             }
         }
+    }
+
+    // A Pocket card in PocketLauncher opens the Saved list, or one saved story in the reader.
+    LaunchedEffect(savedRequest) {
+        val request = savedRequest ?: return@LaunchedEffect
+        onSavedRequestHandled()
+        nav.switchTab(Tab.Saved)
+        request.articleId?.let { nav.navigate(ReaderRoute(it)) }
     }
 
     val now by produceState(System.currentTimeMillis()) {

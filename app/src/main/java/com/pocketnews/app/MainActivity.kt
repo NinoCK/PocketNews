@@ -14,6 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pocketnews.app.data.settings.ThemeMode
+import com.pocketnews.app.pocketcards.PocketCardsContract
+import com.pocketnews.app.pocketcards.SavedRequest
+import com.pocketnews.app.provider.isArticleId
 import com.pocketnews.app.ui.navigation.PocketNewsApp
 import com.pocketnews.app.ui.theme.PocketNewsTheme
 import com.pocketnews.app.util.extractUrl
@@ -21,6 +24,7 @@ import com.pocketnews.app.util.extractUrl
 class MainActivity : ComponentActivity() {
 
     private var sharedUrl by mutableStateOf<String?>(null)
+    private var savedRequest by mutableStateOf<SavedRequest?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -49,6 +53,8 @@ class MainActivity : ComponentActivity() {
                     openMode = current.openMode,
                     sharedUrl = sharedUrl,
                     onSharedUrlHandled = { sharedUrl = null },
+                    savedRequest = savedRequest,
+                    onSavedRequestHandled = { savedRequest = null },
                 )
             }
         }
@@ -62,6 +68,11 @@ class MainActivity : ComponentActivity() {
     private fun handleIntent(intent: Intent?) {
         if (intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
             sharedUrl = extractUrl(intent.getStringExtra(Intent.EXTRA_TEXT))
+        }
+        // From a Pocket card in PocketLauncher: the Saved list, or one saved story in the reader.
+        if (intent?.action == PocketCardsContract.ACTION_OPEN_SAVED) {
+            val id = runCatching { intent.getStringExtra(PocketCardsContract.EXTRA_ARTICLE_ID) }.getOrNull()?.trim()
+            savedRequest = SavedRequest(id?.takeIf(::isArticleId))
         }
     }
 

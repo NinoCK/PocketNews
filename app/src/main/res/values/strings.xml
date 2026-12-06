@@ -205,4 +205,12 @@
     <!-- v1.3: headlines shared with launchers -->
     <string name="permission_read_feed_label">read PocketNews headlines</string>
     <string name="permission_read_feed_description">Lets the app show the topics and headlines you follow in PocketNews, choose which topics are shown, ask PocketNews to refresh them and save stories for later. Your saved stories and notes are not shared.</string>
+
+    <!-- Pocket cards: saved stories on PocketLauncher's panel -->
+    <string name="settings_launcher" translatable="false">PocketLauncher</string>
+    <string name="settings_pocket_cards">Show saved stories in PocketLauncher</string>
+    <string name="settings_pocket_cards_sub">Its panel shows your newest saved stories. Notes are never shared.</string>
+    <string name="pocketcards_saved_title">Saved stories</string>
+    <string name="pocketcards_saved_empty">Nothing saved yet</string>
+    <string name="pocketcards_open_saved">Open saved</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.pocketnews.app.data.settings
 
 import android.content.Context
+import android.content.res.Resources
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -60,6 +61,21 @@ class SettingsRepository(private val context: Context) {
 
     private val prefs = context.dataStore.data
 
+    /**
+     * Languages followed on a fresh install: the phone's own system languages plus English.
+     * (Existing installs keep whatever they had; see [migrateCatalog].)
+     */
+    private val defaultLanguages: Set<NewsLanguage> by lazy {
+        val locales = Resources.getSystem().configuration.locales
+        NewsLanguage.forDevice((0 until locales.size()).map { locales[it].language })
+    }
+
+    /** Recommended sources for the default languages: what's switched on until the user changes it. */
+    private val defaultEnabled: Set<String> by lazy { SourceCatalog.recommendedFor(defaultLanguages) }
+
+    private fun followedIn(p: Preferences): Set<NewsLanguage> =
+        p[Keys.languages]?.map { NewsLanguage.fromCode(it) }?.toSet()?.takeIf { it.isNotEmpty() } ?: defaultLanguages
+
     val settings: Flow<AppSettings> = prefs.map { p ->
         AppSettings(
             themeMode = p[Keys.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
@@ -70,9 +86,9 @@ class SettingsRepository(private val context: Context) {
         )
     }.distinctUntilChanged()
 
-    /** Enabled source ids; falls back to the catalogue defaults until the user changes anything. */
+    /** Enabled source ids; falls back to the recommended ones until the user changes anything. */
     val enabledSourceIds: Flow<Set<String>> =
-        prefs.map { it[Keys.enabled] ?: SourceCatalog.defaultEnabledIds }.distinctUntilChanged()
+        prefs.map { it[Keys.enabled] ?: defaultEnabled }.distinctUntilChanged()
 
     val lastRefresh: Flow<Long?> = prefs.map { it[Keys.lastRefresh] }.distinctUntilChanged()
 
@@ -127,22 +143,19 @@ class SettingsRepository(private val context: Context) {
     suspend fun setPocketCardsEnabled(on: Boolean) = context.dataStore.edit { it[Keys.pocketCards] = on }
 
     /** Languages the user follows ("My languages"). */
-    val followedLanguages: Flow<Set<NewsLanguage>> = prefs.map { p ->
-        p[Keys.languages]?.map { NewsLanguage.fromCode(it) }?.toSet()?.takeIf { it.isNotEmpty() }
-            ?: NewsLanguage.DEFAULT_SELECTED
-    }.distinctUntilChanged()
+    val followedLanguages: Flow<Set<NewsLanguage>> = prefs.map { followedIn(it) }.distinctUntilChanged()
 
     /**
      * Follows or unfollows a language. Following one also switches on its recommended sources;
      * unfollowing only hides them, so their on/off choices come back if it's followed again.
      */
     suspend fun setLanguageFollowed(language: NewsLanguage, followed: Boolean) = context.dataStore.edit { p ->
-        val current = p[Keys.languages]?.map { NewsLanguage.fromCode(it) }?.toSet() ?: NewsLanguage.DEFAULT_SELECTED
+        val current = followedIn(p)
         val next = if (followed) current + language else current - language
         if (next.isEmpty()) return@edit
         p[Keys.languages] = next.map { it.code }.toSet()
         if (followed && language !in current) {
-            val enabled = p[Keys.enabled] ?: SourceCatalog.defaultEnabledIds
+            val enabled = p[Keys.enabled] ?: defaultEnabled
             p[Keys.enabled] = enabled + SourceCatalog.recommendedFor(setOf(language))
         }
     }
@@ -155,13 +168,21 @@ class SettingsRepository(private val context: Context) {
     suspend fun migrateCatalog(): Boolean {
         var upgraded = false
         context.dataStore.edit { p ->
+            val existingInstall = p[Keys.catalogVersion] != null || p[Keys.lastRefresh] != null || p[Keys.enabled] != null
             val stored = p[Keys.catalogVersion] ?: 1
             if (stored >= SourceCatalog.VERSION) return@edit
-            val explicit = p[Keys.enabled]
-            if (explicit != null) {
-                val langs = p[Keys.languages]?.map { NewsLanguage.fromCode(it) }?.toSet() ?: NewsLanguage.DEFAULT_SELECTED
-                val added = SourceCatalog.recommendedFor(langs) - SourceCatalog.V1_IDS
-                p[Keys.enabled] = explicit + added
+            if (existingInstall) {
+                // Up to 1.7.0 the defaults were Greek/English/French; pin them so an update never
+                // changes what an existing user sees (fresh installs use the device languages).
+                if (p[Keys.languages] == null) p[Keys.languages] = NewsLanguage.LEGACY_DEFAULT.map { it.code }.toSet()
+                val langs = followedIn(p)
+                val explicit = p[Keys.enabled]
+                p[Keys.enabled] = when {
+                    explicit == null -> SourceCatalog.recommendedFor(langs) +
+                        SourceCatalog.DROPPED_RECOMMENDATIONS.filter { SourceCatalog.byId[it]?.language in langs }
+                    stored < 2 -> explicit + (SourceCatalog.recommendedFor(langs) - SourceCatalog.V1_IDS)
+                    else -> explicit
+                }
             }
             p[Keys.catalogVersion] = SourceCatalog.VERSION
             upgraded = true
@@ -172,12 +193,12 @@ class SettingsRepository(private val context: Context) {
     suspend fun setEnabled(ids: Set<String>) = context.dataStore.edit { it[Keys.enabled] = ids }
 
     suspend fun setSourceEnabled(id: String, enabled: Boolean) = context.dataStore.edit { p ->
-        val current = p[Keys.enabled] ?: SourceCatalog.defaultEnabledIds
+        val current = p[Keys.enabled] ?: defaultEnabled
         p[Keys.enabled] = if (enabled) current + id else current - id
     }
 
     suspend fun setSourcesEnabled(ids: Collection<String>, enabled: Boolean) = context.dataStore.edit { p ->
-        val current = p[Keys.enabled] ?: SourceCatalog.defaultEnabledIds
+        val current = p[Keys.enabled] ?: defaultEnabled
         p[Keys.enabled] = if (enabled) current + ids else current - ids.toSet()
     }
 

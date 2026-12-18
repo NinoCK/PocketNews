@@ -130,7 +130,7 @@
     <string name="label_your_note">Your note</string>
     <string name="link_copied">Link copied</string>
     <string name="note_title">Note</string>
-    <string name="note_message">Add context, a source to call back or an angle for your story. Notes stay with the saved article.</string>
+    <string name="note_message">Add a thought, a reminder or some context. Notes stay with the saved article.</string>
     <string name="note_hint">Write a note…</string>
 
     <!-- Sharing into the app -->

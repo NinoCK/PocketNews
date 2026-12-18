@@ -137,7 +137,7 @@ fun TopicsPickerSheet(onDismiss: () -> Unit) {
     val topics by container.settings.topics.collectAsStateWithLifecycle(TopicTabs())
     val synced by container.settings.topicsSynced.collectAsStateWithLifecycle(true)
     val sources by container.repository.sources.collectAsStateWithLifecycle()
-    val followed by container.settings.followedLanguages.collectAsStateWithLifecycle(NewsLanguage.DEFAULT_SELECTED)
+    val followed by container.settings.followedLanguages.collectAsStateWithLifecycle(emptySet())
     val counts = remember(sources, followed) {
         sources.filter { it.language in followed }.groupingBy { it.category }.eachCount()
     }
@@ -229,7 +229,7 @@ private fun hasPocketLauncher(context: Context): Boolean =
 @Composable
 fun LanguagePickerSheet(onDismiss: () -> Unit) {
     val container = LocalContext.current.appContainer
-    val followed by container.settings.followedLanguages.collectAsStateWithLifecycle(NewsLanguage.DEFAULT_SELECTED)
+    val followed by container.settings.followedLanguages.collectAsStateWithLifecycle(emptySet())
     val sources by container.repository.sources.collectAsStateWithLifecycle()
     val counts = remember(sources) { sources.groupingBy { it.language }.eachCount() }
     val scope = rememberCoroutineScope()

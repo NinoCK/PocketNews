@@ -89,7 +89,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     var confirmClear by remember { mutableStateOf(false) }
     var showLanguages by remember { mutableStateOf(false) }
-    val followed by settingsRepo.followedLanguages.collectAsStateWithLifecycle(NewsLanguage.DEFAULT_SELECTED)
+    val followed by settingsRepo.followedLanguages.collectAsStateWithLifecycle(emptySet())
     if (showLanguages) LanguagePickerSheet(onDismiss = { showLanguages = false })
     var showTopics by remember { mutableStateOf(false) }
     val topics by settingsRepo.topics.collectAsStateWithLifecycle(TopicTabs())

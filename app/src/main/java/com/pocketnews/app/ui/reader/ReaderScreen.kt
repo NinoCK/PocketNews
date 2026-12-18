@@ -112,7 +112,7 @@ fun ReaderScreen(articleId: String, onBack: () -> Unit) {
         ReaderViewModel(articleId, container.repository, container.settings)
     }
     val state by vm.state.collectAsStateWithLifecycle()
-    val followed by container.settings.followedLanguages.collectAsStateWithLifecycle(NewsLanguage.DEFAULT_SELECTED)
+    val followed by container.settings.followedLanguages.collectAsStateWithLifecycle(emptySet())
     val snackbar = LocalSnackbarHost.current
     val scope = rememberCoroutineScope()
     val toolbarHide = remember { HideOnScrollState() }

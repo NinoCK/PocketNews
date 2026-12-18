@@ -193,7 +193,9 @@ fun FeedScreen(
                             onSelect = vm::setLanguage,
                         )
                         if (state.languages.size > 1) Spacer(Modifier.height(8.dp))
-                        RegionChips(selected = state.filters.region, onSelect = vm::setRegion)
+                        if (state.regions.size > 1 || state.filters.region != null) {
+                            RegionChips(selected = state.filters.region, onSelect = vm::setRegion, available = state.regions)
+                        }
                         AnimatedVisibility(state.refresh.running && state.refresh.total > 0) {
                             Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) {
                                 LinearWavyProgressIndicator(

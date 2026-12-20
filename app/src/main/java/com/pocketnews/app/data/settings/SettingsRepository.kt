@@ -180,8 +180,9 @@ class SettingsRepository(private val context: Context) {
                 p[Keys.enabled] = when {
                     explicit == null -> SourceCatalog.recommendedFor(langs) +
                         SourceCatalog.DROPPED_RECOMMENDATIONS.filter { SourceCatalog.byId[it]?.language in langs }
-                    stored < 2 -> explicit + (SourceCatalog.recommendedFor(langs) - SourceCatalog.V1_IDS)
-                    else -> explicit
+                    // Recommended sources new since the user's version (the enthusiast topics in v4);
+                    // ones recommended before stay as the user set them.
+                    else -> explicit + SourceCatalog.newlyRecommended(stored, langs)
                 }
             }
             p[Keys.catalogVersion] = SourceCatalog.VERSION

@@ -28,8 +28,8 @@ android {
         applicationId = "com.pocketnews.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "1.7.1"
+        versionCode = 12
+        versionName = "1.8.0"
         manifestPlaceholders["feedPermission"] = feedPermission
         buildConfigField("String", "FEED_PERMISSION", "\"$feedPermission\"")
     }

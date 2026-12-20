@@ -19,12 +19,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Computer
+import androidx.compose.material.icons.rounded.DeveloperBoard
 import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.HealthAndSafety
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Newspaper
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.TheaterComedy
@@ -73,6 +78,11 @@ val Category.icon: ImageVector
         Category.POLITICS -> Icons.Rounded.AccountBalance
         Category.BUSINESS -> Icons.AutoMirrored.Rounded.TrendingUp
         Category.TECH -> Icons.Rounded.Memory
+        Category.ANDROID -> Icons.Rounded.PhoneAndroid
+        Category.HARDWARE -> Icons.Rounded.Computer
+        Category.DIY -> Icons.Rounded.DeveloperBoard
+        Category.SMART_HOME -> Icons.Rounded.Home
+        Category.GAMING -> Icons.Rounded.SportsEsports
         Category.SCIENCE -> Icons.Rounded.Science
         Category.HEALTH -> Icons.Rounded.HealthAndSafety
         Category.SPORTS -> Icons.Rounded.SportsSoccer

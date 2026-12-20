@@ -46,7 +46,7 @@ them.
 
 - **The tabs:** *All* first, then each topic the user has switched on (Settings › Topics, or the
   sliders tab at the end of the row), in the order the user put them in, at first: Top stories, World,
-  Politics, Business, Technology, Android & phones, Computers & hardware, DIY & electronics, Smart home,
+  Politics, Business, Technology, Smartphones, Computers, DIY & electronics, Smart home,
   Gaming, Science & environment, Health, Sports, Culture. Hidden
   topics have no tab. The sliders tab only opens the topic picker, so it isn't
   a tab here. The screen opens on *All*; a chosen tab whose topic is switched off falls back to it.
@@ -55,10 +55,13 @@ them.
   English when the system has none of them.
 - **What each tab holds:** cached stories of the sources that are switched on, in the languages
   the user follows (Settings › News languages), in topics that are switched on; a topic tab only
-  that topic's stories (each source belongs to one topic).
+  that topic's stories (each source belongs to one topic). Since PocketNews 1.8.1 Smartphones
+  (`ANDROID`), Computers (`HARDWARE`), `DIY`, `SMART_HOME` and `GAMING` also hold English sources,
+  whatever languages the user follows.
   - **The language filter:** the row of language buttons above the stories (All · Ελληνικά ·
     English · Français…). PocketNews remembers the choice and opens with it, so it narrows every
-    tab to that language. A remembered language no longer followed means all of them.
+    tab to that language. A remembered language no longer followed means all of them, and so does
+    any remembered language while only one is followed (the screen shows no buttons then).
   - **Regions and search:** the region chips and the search field start empty every time the
     screen opens (they aren't remembered), so they never narrow what a tab shows.
   - **Order:** the top story first, as the screen's large card: the newest story with an image.
@@ -107,7 +110,7 @@ shows](#what-pocketnews-shows)): first *All*, then the topics switched on. Each 
 
 | Column | Type | Meaning |
 | --- | --- | --- |
-| `id` | TEXT | `ALL` for the All tab; otherwise the stable topic id, the name of PocketNews's `Category`: `TOP`, `WORLD`, `POLITICS`, `BUSINESS`, `TECH`, `ANDROID`, `HARDWARE`, `DIY`, `SMART_HOME`, `GAMING`, `SCIENCE`, `HEALTH`, `SPORTS`, `CULTURE` |
+| `id` | TEXT | `ALL` for the All tab; otherwise the stable topic id, the name of PocketNews's `Category`: `TOP`, `WORLD`, `POLITICS`, `BUSINESS`, `TECH`, `ANDROID` (Smartphones), `HARDWARE` (Computers), `DIY`, `SMART_HOME`, `GAMING`, `SCIENCE`, `HEALTH`, `SPORTS`, `CULTURE` |
 | `label` | TEXT | The tab's name as PocketNews shows it, in its UI language (`ui_locale` from `info`): `All` / `Όλα` / `Tout`, `Top stories` / … |
 | `position` | INTEGER | 0, 1, 2, … in tab order, without gaps; the All tab is 0 |
 
@@ -128,7 +131,8 @@ older PocketNews returns a `null` cursor.
 ### `content://<authority>/headlines?contract=2&topic=<id>&limit=<n>`
 
 The stories of one tab, as PocketNews's Headlines screen shows them ([What PocketNews
-shows](#what-pocketnews-shows)): only switched-on sources, in the languages the user follows, in
+shows](#what-pocketnews-shows)): only switched-on sources, in the languages the user follows (and
+English in the five enthusiast topics), in
 topics that are switched on, narrowed to the screen's remembered language filter, with the tab's
 top story first.
 

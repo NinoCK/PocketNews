@@ -116,7 +116,7 @@ class NewsRepository(
             val langs = followedLanguages.first()
             val gate = Semaphore(MAX_PARALLEL_FETCHES)
             coroutineScope {
-                sources.value.filter { it.category in added && it.id in enabled && it.language in langs }
+                sources.value.filter { it.category in added && it.id in enabled && it.shownFor(langs) }
                     .map { src -> async { gate.withPermit { runCatching { fetchSource(src) } } } }
                     .awaitAll()
             }
@@ -163,7 +163,7 @@ class NewsRepository(
             items.mapNotNull { e ->
                 if (e.sourceId !in enabled) return@mapNotNull null
                 val src = map[e.sourceId] ?: return@mapNotNull null
-                if (src.language in langs && src.category in cats) e.toArticle(src) else null
+                if (src.shownFor(langs) && src.category in cats) e.toArticle(src) else null
             }
         }.flowOn(Dispatchers.Default)
 
@@ -185,7 +185,7 @@ class NewsRepository(
             val enabled = settings.currentEnabled()
             val langs = followedLanguages.first()
             val cats = settings.fetchedCategories.first()
-            val targets = sources.value.filter { it.id in enabled && it.language in langs && it.category in cats }
+            val targets = sources.value.filter { it.id in enabled && it.shownFor(langs) && it.category in cats }
             _refresh.value = RefreshState(running = true, total = targets.size)
             val failed = ConcurrentHashMap.newKeySet<String>()
             val gate = Semaphore(MAX_PARALLEL_FETCHES)

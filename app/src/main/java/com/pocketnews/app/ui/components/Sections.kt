@@ -26,9 +26,9 @@ import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Newspaper
-import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.Smartphone
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Sync
@@ -78,7 +78,7 @@ val Category.icon: ImageVector
         Category.POLITICS -> Icons.Rounded.AccountBalance
         Category.BUSINESS -> Icons.AutoMirrored.Rounded.TrendingUp
         Category.TECH -> Icons.Rounded.Memory
-        Category.ANDROID -> Icons.Rounded.PhoneAndroid
+        Category.ANDROID -> Icons.Rounded.Smartphone
         Category.HARDWARE -> Icons.Rounded.Computer
         Category.DIY -> Icons.Rounded.DeveloperBoard
         Category.SMART_HOME -> Icons.Rounded.Home
@@ -149,7 +149,7 @@ fun TopicsPickerSheet(onDismiss: () -> Unit) {
     val sources by container.repository.sources.collectAsStateWithLifecycle()
     val followed by container.settings.followedLanguages.collectAsStateWithLifecycle(emptySet())
     val counts = remember(sources, followed) {
-        sources.filter { it.language in followed }.groupingBy { it.category }.eachCount()
+        sources.filter { it.shownFor(followed) }.groupingBy { it.category }.eachCount()
     }
     val launcher = remember { hasPocketLauncher(context) }
     val scope = rememberCoroutineScope()

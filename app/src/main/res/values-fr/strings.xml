@@ -174,8 +174,8 @@
     <string name="cat_politics">Politique</string>
     <string name="cat_business">Économie</string>
     <string name="cat_tech">Tech</string>
-    <string name="cat_android">Android &amp; smartphones</string>
-    <string name="cat_hardware">PC &amp; matériel</string>
+    <string name="cat_android">Smartphones</string>
+    <string name="cat_hardware">Ordinateurs</string>
     <string name="cat_diy">DIY &amp; électronique</string>
     <string name="cat_smart_home">Maison connectée</string>
     <string name="cat_gaming">Jeux vidéo</string>

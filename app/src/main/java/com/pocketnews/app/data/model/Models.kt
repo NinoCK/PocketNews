@@ -63,7 +63,9 @@ enum class Category(@StringRes val label: Int) {
     POLITICS(R.string.cat_politics),
     BUSINESS(R.string.cat_business),
     TECH(R.string.cat_tech),
+    /** Smartphones: phones of every make (the id is older than the name). */
     ANDROID(R.string.cat_android),
+    /** Computers: PCs, laptops, parts, Linux and Raspberry Pi (the id is older than the name). */
     HARDWARE(R.string.cat_hardware),
     DIY(R.string.cat_diy),
     SMART_HOME(R.string.cat_smart_home),
@@ -72,6 +74,13 @@ enum class Category(@StringRes val label: Int) {
     HEALTH(R.string.cat_health),
     SPORTS(R.string.cat_sports),
     CULTURE(R.string.cat_culture);
+
+    /**
+     * Enthusiast topics: few outlets cover them outside English, so they also show English sources,
+     * whatever languages the user follows.
+     */
+    val alsoInEnglish: Boolean
+        get() = this == ANDROID || this == HARDWARE || this == DIY || this == SMART_HOME || this == GAMING
 
     companion object {
         fun fromName(name: String?): Category = entries.firstOrNull { it.name == name } ?: TOP
@@ -126,6 +135,10 @@ data class NewsSource(
     val isCustom: Boolean = false,
 ) {
     val domain: String = domainOf(feedUrl)
+
+    /** Shown to someone who follows [languages]: one of theirs, or English in a topic that is [Category.alsoInEnglish]. */
+    fun shownFor(languages: Set<NewsLanguage>): Boolean =
+        language in languages || (language == NewsLanguage.EN && category.alsoInEnglish)
 }
 
 data class Article(

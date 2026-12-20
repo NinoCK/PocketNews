@@ -60,8 +60,8 @@ class SourcesViewModel(private val repo: NewsRepository) : ViewModel() {
 
     val state: StateFlow<SourcesUiState> =
         combine(repo.sources, repo.enabledSourceIds, filters, following) { all, enabled, f, fol ->
-            val visible = all.filter { it.language in fol.languages && it.category in fol.categories }
-            val activeLang = f.language?.takeIf { it in fol.languages }
+            val visible = all.filter { it.shownFor(fol.languages) && it.category in fol.categories }
+            val activeLang = f.language?.takeIf { it in fol.languages && fol.languages.size > 1 }
             val pin = f.pinned ?: enabled
             val fq = f.query.trim().searchFold()
             val filtered = visible.filter { s ->

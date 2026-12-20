@@ -10,11 +10,11 @@ Updates install over earlier versions without losing saved stories.
 
 ## Features
 
-- **518 built-in sources in 19 languages**: 198 English, 73 Greek, 104 French, plus Spanish,
+- **543 built-in sources in 19 languages**: 210 English, 86 Greek, 104 French, plus Spanish,
   German, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Arabic, Persian, Hebrew,
   Hindi, Chinese, Japanese and Korean. Every feed was checked live through the app's own parser.
 - **Topics as tabs:** All · Top stories · World · Politics · Business · Technology ·
-  Android & phones · Computers & hardware · DIY & electronics · Smart home · Gaming ·
+  Smartphones · Computers · DIY & electronics · Smart home · Gaming ·
   Science & environment · Health · Sports · Culture. Choose which topics you see (the sliders icon at the
   end of the bar, or Settings → Topics); hidden topics are left out of the headlines and their
   sources aren't downloaded.
@@ -23,6 +23,8 @@ Updates install over earlier versions without losing saved stories.
 - **My languages:** each source has its own language; you choose which languages you follow.
   A fresh install starts with your phone's languages plus English. Following a language switches
   on a few recommended outlets in it; unfollowing hides them but keeps your on/off choices.
+  Smartphones, Computers, DIY & electronics, Smart home and Gaming also show English sources,
+  whatever languages you follow: few outlets cover them in other languages.
 - **Filters** by language and region (World, Europe, Greece & Cyprus, Americas, Middle East,
   Africa, Asia-Pacific), plus full-text search that ignores accents (Greek tonos, French accents, …).
 - **Save for later, offline:** saving a story also downloads its full text, so the Saved list

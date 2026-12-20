@@ -171,8 +171,8 @@
     <string name="cat_politics">Πολιτική</string>
     <string name="cat_business">Οικονομία</string>
     <string name="cat_tech">Τεχνολογία</string>
-    <string name="cat_android">Android &amp; κινητά</string>
-    <string name="cat_hardware">Υπολογιστές &amp; hardware</string>
+    <string name="cat_android">Smartphones</string>
+    <string name="cat_hardware">Υπολογιστές</string>
     <string name="cat_diy">DIY &amp; ηλεκτρονικά</string>
     <string name="cat_smart_home">Έξυπνο σπίτι</string>
     <string name="cat_gaming">Gaming</string>

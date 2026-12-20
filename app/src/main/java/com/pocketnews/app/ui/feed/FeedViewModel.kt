@@ -68,7 +68,8 @@ class FeedViewModel(
     private val filtered = combine(repo.feed, filters, followed) { articles, f0, fol ->
         // Filters pointing at a language/topic the user no longer follows fall back to "All".
         val f = f0.copy(category = f0.category?.takeIf { it in fol.categories })
-        val language = f.language?.takeIf { it in fol.languages }
+        // With one language followed there are no chips: no filter, so the five topics keep their English.
+        val language = f.language?.takeIf { it in fol.languages && fol.languages.size > 1 }
         val q = f.query.trim().searchFold()
         val pool = articles.filter { a ->
             (f.category == null || a.category == f.category) &&
@@ -93,7 +94,7 @@ class FeedViewModel(
             refresh = refresh,
             lastRefresh = last,
             enabledCount = repo.sources.value.count {
-                it.id in enabled && it.language in fl.second.languages && it.category in fl.second.categories
+                it.id in enabled && it.shownFor(fl.second.languages) && it.category in fl.second.categories
             },
             hasAnyHeadlines = any,
             languages = fl.second.languages.sortedBy { it.ordinal },

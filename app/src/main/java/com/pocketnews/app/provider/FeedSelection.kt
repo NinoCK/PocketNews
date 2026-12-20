@@ -133,10 +133,12 @@ object FeedSelection {
     /**
      * The language filter the Headlines screen opens with, as `FeedViewModel` reads it: [stored]
      * is the remembered choice (`all` or a language code; an unknown code reads as English, as
-     * [NewsLanguage.fromCode] does), and a language no longer [followed] means all of them.
+     * [NewsLanguage.fromCode] does), and a language no longer [followed] means all of them. With one
+     * language followed there is no filter: the screen has no language chips then, and the topics
+     * that are [com.pocketnews.app.data.model.Category.alsoInEnglish] keep their English.
      */
     fun languageFilter(stored: String, followed: Set<NewsLanguage>): NewsLanguage? =
-        if (stored == "all") null else NewsLanguage.fromCode(stored).takeIf { it in followed }
+        if (stored == "all" || followed.size < 2) null else NewsLanguage.fromCode(stored).takeIf { it in followed }
 
     /**
      * The language PocketNews's UI is in for the locales [localeTags] (a `LocaleList`'s tags,
@@ -161,7 +163,7 @@ object FeedSelection {
         return items.asSequence().mapNotNull { e ->
             if (e.sourceId !in choices.enabledSourceIds) return@mapNotNull null
             val src = sources[e.sourceId] ?: return@mapNotNull null
-            if (src.language !in choices.languages || src.category !in choices.categories) return@mapNotNull null
+            if (!src.shownFor(choices.languages) || src.category !in choices.categories) return@mapNotNull null
             if (language != null && src.language != language) return@mapNotNull null
             if (only != null && src.category != only) return@mapNotNull null
             HeadlineRow(

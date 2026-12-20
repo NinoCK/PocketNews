@@ -56,7 +56,7 @@ import com.pocketnews.app.data.model.Region.WORLD
 object SourceCatalog {
 
     /** Bumped whenever recommended sources are added, so existing installs pick them up. */
-    const val VERSION = 4
+    const val VERSION = 5
 
     private val W = Category.WORLD
 
@@ -214,7 +214,7 @@ object SourceCatalog {
         s("hollywoodreporter", "The Hollywood Reporter", "https://www.hollywoodreporter.com/feed/", EN, WORLD, "US", CULTURE),
         s("npr_arts", "NPR · Arts & life", "https://feeds.npr.org/1008/rss.xml", EN, WORLD, "US", CULTURE),
         s("rollingstone", "Rolling Stone", "https://www.rollingstone.com/feed/", EN, WORLD, "US", CULTURE),
-        // Android & phones
+        // Smartphones
         s("androidauthority", "Android Authority", "https://www.androidauthority.com/feed/", EN, WORLD, "US", ANDROID, on = true),
         s("androidpolice", "Android Police", "https://www.androidpolice.com/feed/", EN, WORLD, "US", ANDROID, on = true),
         s("9to5google", "9to5Google", "https://9to5google.com/feed/", EN, WORLD, "US", ANDROID, on = true),
@@ -226,7 +226,12 @@ object SourceCatalog {
         s("sammobile", "SamMobile", "https://www.sammobile.com/feed/", EN, WORLD, "", ANDROID),
         s("gizmochina", "Gizmochina", "https://www.gizmochina.com/feed/", EN, WORLD, "", ANDROID),
         s("android_devs", "Android Developers Blog", "https://developer.android.com/static/blog/atom.xml", EN, WORLD, "US", ANDROID),
-        // Computers & hardware
+        s("tomsguide_phones", "Tom's Guide · Phones", "https://www.tomsguide.com/feeds/tag/phones", EN, WORLD, "US", ANDROID, on = true),
+        s("9to5mac", "9to5Mac", "https://9to5mac.com/feed/", EN, WORLD, "US", ANDROID),
+        s("macrumors", "MacRumors", "https://feeds.macrumors.com/MacRumors-All", EN, WORLD, "US", ANDROID),
+        s("appleinsider", "AppleInsider", "https://appleinsider.com/rss/news/", EN, WORLD, "US", ANDROID),
+        s("huaweicentral", "Huawei Central", "https://www.huaweicentral.com/feed/", EN, WORLD, "", ANDROID),
+        // Computers
         s("tomshardware", "Tom's Hardware", "https://www.tomshardware.com/feeds.xml", EN, WORLD, "US", HARDWARE, on = true),
         s("techpowerup", "TechPowerUp", "https://www.techpowerup.com/rss/news", EN, WORLD, "US", HARDWARE, on = true),
         s("raspberrypi", "Raspberry Pi", "https://www.raspberrypi.com/news/feed/", EN, WORLD, "GB", HARDWARE, on = true),
@@ -241,6 +246,13 @@ object SourceCatalog {
         s("hothardware", "HotHardware", "https://hothardware.com/rss/news.aspx", EN, WORLD, "US", HARDWARE),
         s("notebookcheck", "Notebookcheck", "https://www.notebookcheck.net/News.152.100.html", EN, WORLD, "DE", HARDWARE),
         s("pcworld", "PCWorld", "https://www.pcworld.com/feed", EN, WORLD, "US", HARDWARE),
+        s("neowin", "Neowin", "https://www.neowin.net/news/rss/", EN, WORLD, "", HARDWARE, on = true),
+        s("windowscentral", "Windows Central", "https://www.windowscentral.com/feeds.xml", EN, WORLD, "US", HARDWARE),
+        s("windowslatest", "Windows Latest", "https://www.windowslatest.com/feed/", EN, WORLD, "", HARDWARE),
+        s("notebookcheck_reviews", "Notebookcheck · Laptop reviews", "https://www.notebookcheck.net/RSS-Feed-Notebook-Reviews.8156.0.html", EN, WORLD, "DE", HARDWARE),
+        s("verge_laptops", "The Verge · Laptops", "https://www.theverge.com/rss/laptops/index.xml", EN, WORLD, "US", HARDWARE),
+        s("omgubuntu", "OMG! Ubuntu", "https://www.omgubuntu.co.uk/feed", EN, WORLD, "GB", HARDWARE),
+        s("itsfoss", "It's FOSS", "https://itsfoss.com/news/rss/", EN, WORLD, "", HARDWARE),
         // DIY & electronics
         s("hackaday", "Hackaday", "https://hackaday.com/blog/feed/", EN, WORLD, "US", DIY, on = true),
         s("cnx", "CNX Software", "https://www.cnx-software.com/feed/", EN, WORLD, "", DIY, on = true),
@@ -359,11 +371,25 @@ object SourceCatalog {
         s("culturenow", "Culturenow", "https://www.culturenow.gr/feed/", EL, GREECE_CYPRUS, "GR", CULTURE),
         s("bovary", "Bovary", "https://www.bovary.gr/rss.xml", EL, GREECE_CYPRUS, "GR", CULTURE),
         s("mixanitouxronou", "Η Μηχανή του Χρόνου", "https://www.mixanitouxronou.gr/feed/", EL, GREECE_CYPRUS, "GR", CULTURE),
-        // Android & κινητά
+        // Smartphones
         s("techmaniacs", "Techmaniacs", "https://techmaniacs.gr/feed/", EL, WORLD, "GR", ANDROID),
+        s("techblog_mobile", "Techblog · Κινητά", "https://techblog.gr/mobile/feed/", EL, WORLD, "GR", ANDROID, on = true),
+        s("myphone", "MyPhone", "https://myphone.gr/feed/", EL, WORLD, "GR", ANDROID, on = true),
+        s("insomnia_google", "Insomnia · Google & Android", "https://www.insomnia.gr/rss/6-google-news.xml/", EL, WORLD, "GR", ANDROID),
+        s("insomnia_apple", "Insomnia · Apple", "https://www.insomnia.gr/rss/3-apple-news.xml/", EL, WORLD, "GR", ANDROID),
+        s("pcsteps_mobile", "PCsteps · Smartphones", "https://www.pcsteps.gr/category/smartphones-tablets/feed/", EL, WORLD, "GR", ANDROID),
+        // Υπολογιστές
+        s("techblog_computers", "Techblog · Υπολογιστές", "https://techblog.gr/computers/feed/", EL, WORLD, "GR", HARDWARE, on = true),
+        s("insomnia_hardware", "Insomnia · Hardware", "https://www.insomnia.gr/rss/7-hardware-news.xml/", EL, WORLD, "GR", HARDWARE, on = true),
+        s("insomnia_os", "Insomnia · Windows & OS", "https://www.insomnia.gr/rss/10-os-browsers-news.xml/", EL, WORLD, "GR", HARDWARE),
+        s("pcsteps_hardware", "PCsteps · Hardware", "https://www.pcsteps.gr/category/hardware/feed/", EL, WORLD, "GR", HARDWARE),
+        s("iguru_linux", "iGuru · Linux", "https://iguru.gr/tag/linux/feed/", EL, WORLD, "GR", HARDWARE),
         // Gaming
         s("ragequit", "RageQuit", "https://ragequit.gr/feed/", EL, WORLD, "GR", GAMING, on = true),
         s("gameover_gr", "GameOver", "https://gameover.gr/feed/", EL, WORLD, "GR", GAMING),
+        s("insomnia_games", "Insomnia · Games", "https://www.insomnia.gr/rss/5-games-news.xml/", EL, WORLD, "GR", GAMING, on = true),
+        s("digitallife_gaming", "Digital Life · Gaming", "https://digitallife.gr/category/gaming/feed/", EL, WORLD, "GR", GAMING, on = true),
+        s("techmaniacs_gaming", "Techmaniacs · Gaming", "https://techmaniacs.gr/category/gaming/feed/", EL, WORLD, "GR", GAMING),
 
         // ═════════════════════════════ Français ═════════════════════════════
         s("lemonde_intl", "Le Monde · International", "https://www.lemonde.fr/international/rss_full.xml", FR, WORLD, "FR", on = true),
@@ -466,11 +492,11 @@ object SourceCatalog {
         s("inrocks", "Les Inrockuptibles", "https://www.lesinrocks.com/feed/", FR, EUROPE, "FR", CULTURE),
         s("franceinfo_culture", "franceinfo · Culture", "https://www.francetvinfo.fr/culture.rss", FR, EUROPE, "FR", CULTURE),
         s("figaro_culture", "Le Figaro · Culture", "https://www.lefigaro.fr/rss/figaro_culture.xml", FR, EUROPE, "FR", CULTURE),
-        // Android & smartphones
+        // Smartphones
         s("frandroid", "Frandroid", "https://www.frandroid.com/feed", FR, WORLD, "FR", ANDROID, on = true),
         s("phonandroid", "Phonandroid", "https://www.phonandroid.com/feed", FR, WORLD, "FR", ANDROID),
         s("android_mt", "Android MT", "https://android-mt.ouest-france.fr/feed/", FR, WORLD, "FR", ANDROID),
-        // PC & matériel
+        // Ordinateurs
         s("tomshardware_fr", "Tom's Hardware France", "https://www.tomshardware.fr/feed/", FR, WORLD, "FR", HARDWARE, on = true),
         s("comptoir_hardware", "Le Comptoir du Hardware", "https://www.comptoir-hardware.com/home.xml", FR, WORLD, "FR", HARDWARE),
         s("overclocking_com", "Overclocking.com", "https://overclocking.com/feed/", FR, WORLD, "FR", HARDWARE),
@@ -661,9 +687,9 @@ object SourceCatalog {
 
     val byId: Map<String, NewsSource> = sources.associateBy { it.id }
 
-    /** Recommended sources for a set of followed languages. */
+    /** Recommended sources for a set of followed languages (and English in the five enthusiast topics). */
     fun recommendedFor(languages: Set<NewsLanguage>): Set<String> =
-        sources.filter { it.defaultEnabled && it.language in languages }.map { it.id }.toSet()
+        sources.filter { it.defaultEnabled && it.shownFor(languages) }.map { it.id }.toSet()
 
     /**
      * Sources recommended up to catalogue version 2 but no longer (eKathimerini moved out of the
@@ -681,8 +707,20 @@ object SourceCatalog {
         return when {
             storedVersion >= VERSION -> emptySet()
             storedVersion <= 1 -> recommended - V1_IDS
-            else -> recommended intersect V4_IDS
+            else -> recommended - recommendedAt(storedVersion, languages)
         }
+    }
+
+    /**
+     * What [recommendedFor] gave at catalogue [version] (2 to 4): recommended sources in the followed
+     * languages only (English in the five enthusiast topics came with version 5), less those added since.
+     */
+    private fun recommendedAt(version: Int, languages: Set<NewsLanguage>): Set<String> {
+        val since = buildSet {
+            if (version < 4) addAll(V4_IDS)
+            if (version < 5) addAll(V5_IDS)
+        }
+        return sources.filter { it.defaultEnabled && it.language in languages && it.id !in since }.map { it.id }.toSet()
     }
 
     /**
@@ -701,6 +739,17 @@ object SourceCatalog {
         "gamingonlinux", "gematsu", "techmaniacs", "ragequit", "gameover_gr", "frandroid", "phonandroid",
         "android_mt", "tomshardware_fr", "comptoir_hardware", "overclocking_com", "maison_domotique", "domoblog",
         "jeuxvideo", "gamekult", "gameblog", "nofrag",
+    )
+
+    /**
+     * Source ids new in catalogue version 5, or recommended for the first time in it. (Version 5 also
+     * shows the five enthusiast topics' English sources to every reader: see [NewsSource.shownFor].)
+     */
+    val V5_IDS: Set<String> = setOf(
+        "tomsguide_phones", "9to5mac", "macrumors", "appleinsider", "huaweicentral", "neowin", "windowscentral",
+        "windowslatest", "notebookcheck_reviews", "verge_laptops", "omgubuntu", "itsfoss", "techblog_mobile", "myphone",
+        "insomnia_google", "insomnia_apple", "pcsteps_mobile", "techblog_computers", "insomnia_hardware", "insomnia_os",
+        "pcsteps_hardware", "iguru_linux", "insomnia_games", "digitallife_gaming", "techmaniacs_gaming",
     )
 
     /** Source ids that shipped in catalogue version 1 (v1.0.x), used to migrate existing installs. */

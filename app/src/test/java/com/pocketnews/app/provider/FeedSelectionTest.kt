@@ -216,6 +216,8 @@ class FeedSelectionTest {
         // As NewsLanguage.fromCode reads it, an unknown code is English.
         assertEquals(NewsLanguage.EN, FeedSelection.languageFilter("xx", followed))
         assertNull(FeedSelection.languageFilter("xx", setOf(NewsLanguage.FR)))
+        // One language followed: there are no language chips, so no filter (the five topics' English stays).
+        assertNull(FeedSelection.languageFilter("el", setOf(NewsLanguage.EL)))
     }
 
     @Test fun uiLanguageIsTheFirstTranslatedLocale() {

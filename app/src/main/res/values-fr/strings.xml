@@ -131,7 +131,7 @@
     <string name="label_your_note">Votre note</string>
     <string name="link_copied">Lien copié</string>
     <string name="note_title">Note</string>
-    <string name="note_message">Ajoutez du contexte, un contact à rappeler ou un angle pour votre sujet. Les notes restent attachées à l\'article enregistré.</string>
+    <string name="note_message">Ajoutez une réflexion, un rappel ou un peu de contexte. Les notes restent attachées à l\'article enregistré.</string>
     <string name="note_hint">Écrire une note…</string>
 
     <!-- Sharing into the app -->

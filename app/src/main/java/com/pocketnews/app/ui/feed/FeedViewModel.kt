@@ -37,8 +37,10 @@ data class FeedUiState(
     val enabledCount: Int = 0,
     val hasAnyHeadlines: Boolean = false,
     val loadImages: Boolean = true,
-    val languages: List<NewsLanguage> = NewsLanguage.DEFAULT_SELECTED.sortedBy { it.ordinal },
+    val languages: List<NewsLanguage> = emptyList(),
     val categories: List<Category> = Category.entries,
+    /** Regions that actually have headlines in the current tab/language (drives the region chips). */
+    val regions: List<Region> = emptyList(),
 )
 
 private data class Followed(val languages: Set<NewsLanguage>, val categories: List<Category>)
@@ -68,14 +70,15 @@ class FeedViewModel(
         val f = f0.copy(category = f0.category?.takeIf { it in fol.categories })
         val language = f.language?.takeIf { it in fol.languages }
         val q = f.query.trim().searchFold()
-        val list = articles.filter { a ->
+        val pool = articles.filter { a ->
             (f.category == null || a.category == f.category) &&
                 (language == null || a.language == language) &&
-                (f.region == null || a.region == f.region) &&
                 (q.isEmpty() || a.title.searchFold().contains(q) || a.summary.searchFold().contains(q) ||
                     a.sourceName.searchFold().contains(q))
         }
-        Triple(list.take(MAX_ITEMS), articles.isNotEmpty(), f.copy(language = language) to fol)
+        val regions = pool.mapTo(HashSet()) { it.region }
+        val list = if (f.region == null) pool else pool.filter { it.region == f.region }
+        Triple(list.take(MAX_ITEMS), articles.isNotEmpty(), Triple(f.copy(language = language), fol, regions))
     }.flowOn(Dispatchers.Default)
 
     val state: StateFlow<FeedUiState> = combine(
@@ -86,6 +89,7 @@ class FeedViewModel(
             articles = list,
             savedIds = saved,
             filters = fl.first,
+            regions = (fl.third + listOfNotNull(fl.first.region)).distinct().sortedBy { it.ordinal },
             refresh = refresh,
             lastRefresh = last,
             enabledCount = repo.sources.value.count {

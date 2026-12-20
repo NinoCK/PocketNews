@@ -50,12 +50,13 @@ import com.pocketnews.app.data.model.Region.WORLD
  *
  * - `cat` is the section of the outlet the feed comes from (front page = TOP, foreign desk = WORLD…).
  * - `region` is where the coverage is focused.
- * - `on = true` marks recommended sources: they are switched on when the user follows the language.
+ * - `on = true` marks recommended sources: they are switched on when the user follows the language
+ *   (on a fresh install that's the phone's own languages plus English).
  */
 object SourceCatalog {
 
     /** Bumped whenever recommended sources are added, so existing installs pick them up. */
-    const val VERSION = 3
+    const val VERSION = 4
 
     private val W = Category.WORLD
 
@@ -128,7 +129,7 @@ object SourceCatalog {
         s("nyt_home", "The New York Times · Home", "https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml", EN, AMERICAS, "US", TOP),
         s("npr_top", "NPR · News", "https://feeds.npr.org/1001/rss.xml", EN, AMERICAS, "US", TOP),
         s("cbc_top", "CBC News · Top stories", "https://www.cbc.ca/webfeed/rss/rss-topstories", EN, AMERICAS, "CA", TOP),
-        s("ekathimerini", "eKathimerini", "https://www.ekathimerini.com/infeeds/rss/nx-rss-feed.xml", EN, GREECE_CYPRUS, "GR", TOP, on = true),
+        s("ekathimerini", "eKathimerini", "https://www.ekathimerini.com/infeeds/rss/nx-rss-feed.xml", EN, GREECE_CYPRUS, "GR", TOP),
         s("greekreporter", "Greek Reporter", "https://greekreporter.com/feed/", EN, GREECE_CYPRUS, "GR", TOP),
         s("tovima_en", "To Vima (English)", "https://www.tovima.com/feed/", EN, GREECE_CYPRUS, "GR", TOP),
         s("cyprusmail", "Cyprus Mail", "https://cyprus-mail.com/feed/", EN, GREECE_CYPRUS, "CY", TOP),
@@ -664,7 +665,12 @@ object SourceCatalog {
     fun recommendedFor(languages: Set<NewsLanguage>): Set<String> =
         sources.filter { it.defaultEnabled && it.language in languages }.map { it.id }.toSet()
 
-    val defaultEnabledIds: Set<String> = recommendedFor(NewsLanguage.DEFAULT_SELECTED)
+    /**
+     * Sources recommended up to catalogue version 2 but no longer (eKathimerini moved out of the
+     * English picks so they stay international). Existing installs that never customised their
+     * sources keep them switched on, so an update doesn't change what they see.
+     */
+    val DROPPED_RECOMMENDATIONS: Set<String> = setOf("ekathimerini")
 
     /**
      * Recommended sources an install at catalogue [storedVersion] has not been offered yet, for the
@@ -675,15 +681,15 @@ object SourceCatalog {
         return when {
             storedVersion >= VERSION -> emptySet()
             storedVersion <= 1 -> recommended - V1_IDS
-            else -> recommended intersect V3_IDS
+            else -> recommended intersect V4_IDS
         }
     }
 
     /**
-     * Source ids new in catalogue version 3 (the Android, hardware, DIY, smart home and gaming topics),
+     * Source ids new in catalogue version 4 (the Android, hardware, DIY, smart home and gaming topics),
      * or recommended for the first time in it (Frandroid, which moved from Tech to Android).
      */
-    val V3_IDS: Set<String> = setOf(
+    val V4_IDS: Set<String> = setOf(
         "androidauthority", "androidpolice", "9to5google", "xda", "androidcentral", "droidlife", "androidheadlines",
         "phonearena", "sammobile", "gizmochina", "android_devs", "tomshardware", "techpowerup", "raspberrypi",
         "jeffgeerling", "liliputing", "wccftech", "kitguru", "techspot", "phoronix", "servethehome", "tweaktown",

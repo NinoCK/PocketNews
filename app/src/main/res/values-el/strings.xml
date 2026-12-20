@@ -128,7 +128,7 @@
     <string name="label_your_note">Η σημείωσή σας</string>
     <string name="link_copied">Ο σύνδεσμος αντιγράφηκε</string>
     <string name="note_title">Σημείωση</string>
-    <string name="note_message">Προσθέστε πλαίσιο, μια πηγή για να επικοινωνήσετε ή μια οπτική για το ρεπορτάζ σας. Οι σημειώσεις μένουν μαζί με το αποθηκευμένο άρθρο.</string>
+    <string name="note_message">Προσθέστε μια σκέψη, μια υπενθύμιση ή λίγο πλαίσιο. Οι σημειώσεις μένουν μαζί με το αποθηκευμένο άρθρο.</string>
     <string name="note_hint">Γράψτε μια σημείωση…</string>
 
     <!-- Sharing into the app -->

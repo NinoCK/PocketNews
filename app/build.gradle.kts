@@ -28,7 +28,7 @@ android {
         applicationId = "com.pocketnews.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
+        versionCode = 12
         versionName = "1.8.0"
         manifestPlaceholders["feedPermission"] = feedPermission
         buildConfigField("String", "FEED_PERMISSION", "\"$feedPermission\"")
@@ -70,7 +70,7 @@ android {
     }
 
     androidResources {
-        // The app is translated into English, Greek and French only.
+        // Interface translations that ship with the app (other locales fall back to English).
         localeFilters += listOf("en", "el", "fr")
     }
 

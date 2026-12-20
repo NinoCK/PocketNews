@@ -34,9 +34,25 @@ enum class NewsLanguage(val code: String, val nativeName: String, val shortLabel
             .replaceFirstChar { it.titlecase(java.util.Locale.getDefault()) }
 
     companion object {
-        val DEFAULT_SELECTED: Set<NewsLanguage> = setOf(EL, EN, FR)
+        /** What versions before 1.2.1 followed by default; only used to keep existing installs unchanged. */
+        val LEGACY_DEFAULT: Set<NewsLanguage> = setOf(EL, EN, FR)
 
         fun fromCode(code: String?): NewsLanguage = entries.firstOrNull { it.code == code } ?: EN
+
+        /**
+         * Languages to follow on a fresh install: the device's own languages (in the order the user
+         * set them) plus English, so international outlets are always there.
+         */
+        fun forDevice(languageCodes: List<String>): Set<NewsLanguage> {
+            val normalized = languageCodes.map { code ->
+                when (code.lowercase()) {
+                    "iw" -> "he" // legacy Java code for Hebrew
+                    else -> code.lowercase()
+                }
+            }
+            val matched = normalized.mapNotNull { c -> entries.firstOrNull { it.code == c } }
+            return (matched + EN).toCollection(LinkedHashSet())
+        }
     }
 }
 

@@ -32,15 +32,17 @@ class SourceCatalogTest {
         assertEquals(emptySet<String>(), SourceCatalog.newlyRecommended(SourceCatalog.VERSION, enFrEl))
     }
 
-    @Test fun version2InstallGetsOnlyTheNewTopicsRecommendations() {
-        val added = SourceCatalog.newlyRecommended(2, enFrEl)
-        assertTrue(added.isNotEmpty())
-        assertTrue("v2 recommendations must not come back on", added.all { it in SourceCatalog.V3_IDS })
-        // A recommended source that was already in version 2 (and maybe turned off since) stays as it is.
-        assertTrue("bbc_business" !in added && "numerama" !in added && "techgear" !in added)
-        // Every topic the new version brings has something switched on for English.
-        val topics = added.map { SourceCatalog.byId.getValue(it).category }.toSet()
-        assertTrue(topics.containsAll(enthusiastTopics))
+    @Test fun version2And3InstallsGetOnlyTheNewTopicsRecommendations() {
+        for (stored in 2..3) {
+            val added = SourceCatalog.newlyRecommended(stored, enFrEl)
+            assertTrue(added.isNotEmpty())
+            assertTrue("older recommendations must not come back on", added.all { it in SourceCatalog.V4_IDS })
+            // A source recommended before (and maybe turned off since) stays as it is.
+            assertTrue("bbc_business" !in added && "numerama" !in added && "techgear" !in added && "ekathimerini" !in added)
+            // Every topic the new version brings has something switched on for English.
+            val topics = added.map { SourceCatalog.byId.getValue(it).category }.toSet()
+            assertTrue(topics.containsAll(enthusiastTopics))
+        }
     }
 
     @Test fun version2InstallOnlyGetsItsOwnLanguages() {
@@ -56,7 +58,7 @@ class SourceCatalogTest {
     }
 
     @Test fun everyV3IdIsInTheCatalogue() {
-        val missing = SourceCatalog.V3_IDS - SourceCatalog.byId.keys
-        assertTrue("unknown ids in V3_IDS: $missing", missing.isEmpty())
+        val missing = SourceCatalog.V4_IDS - SourceCatalog.byId.keys
+        assertTrue("unknown ids in V4_IDS: $missing", missing.isEmpty())
     }
 }

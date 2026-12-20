@@ -1,9 +1,10 @@
 # PocketNews
 
-World news in your pocket — a Kotlin / Jetpack Compose Android app with a **Material 3 Expressive**
-design, built for a reporter who follows international news in **Greek, English and French**.
+News from around the world, in your pocket — an Android news reader built with Kotlin and Jetpack
+Compose in **Material 3 Expressive**. Hundreds of verified sources in 19 languages, organised by
+topic, readable offline. Follow whichever languages and topics you like.
 
-Current version: **1.4.1** (Android 8.0+, ~2.3 MB). Signed APKs are built locally into
+Current version: **1.7.1** (Android 8.0+, ~2.3 MB). Signed APKs are built locally into
 `release/` and are not committed to git; build your own with `assembleRelease` (see below).
 Updates install over earlier versions without losing saved stories.
 
@@ -19,18 +20,18 @@ Updates install over earlier versions without losing saved stories.
   sources aren't downloaded.
 - **Sources at a glance:** switched-on sources are pinned in a "Switched on" block at the top of
   the Sources tab; everything else is grouped by topic.
-- **My languages:** each source has its own language; you choose which languages you follow
-  (Greek, English and French by default). Following a language switches on its recommended
-  outlets (66 for the default three); unfollowing hides them but keeps your on/off choices.
+- **My languages:** each source has its own language; you choose which languages you follow.
+  A fresh install starts with your phone's languages plus English. Following a language switches
+  on a few recommended outlets in it; unfollowing hides them but keeps your on/off choices.
 - **Filters** by language and region (World, Europe, Greece & Cyprus, Americas, Middle East,
-  Africa, Asia-Pacific), plus full-text search that ignores accents (works with Greek tonos).
+  Africa, Asia-Pacific), plus full-text search that ignores accents (Greek tonos, French accents, …).
 - **Save for later, offline:** saving a story also downloads its full text, so the Saved list
   can be read without a connection. Swipe to delete (with undo), search, filter by language,
   add personal **notes** to any saved story, and share the whole list.
 - **Save from anywhere:** in any browser or app, *Share → PocketNews* saves that page.
 - **Reader view:** clean serif reading layout extracted from the article page, adjustable text
-  size, floating Expressive toolbar, one-tap **translate** (to Ελληνικά / English / Français via
-  Google Translate), open in browser (Custom Tabs), copy link, share.
+  size, floating Expressive toolbar, one-tap **translate** into your app language or any language you
+  follow (via Google Translate), open in browser (Custom Tabs), copy link, share.
 - **Add any feed:** paste an RSS/Atom URL *or just a site address* — the feed is discovered
   automatically and its language detected.
 - Images recovered from the article page when a feed has none, pull-to-refresh with the Expressive
@@ -51,15 +52,16 @@ Updates install over earlier versions without losing saved stories.
   five saved stories with source, time and, when PocketNews already has one, the picture; a tap opens the story
   here, and *Open saved* opens the Saved list. Notes and the stories' text are never shared. Described in
   [docs/contracts/pocket-cards.md](docs/contracts/pocket-cards.md).
-- UI in **English, Greek and French** (Android 13+ lets you choose per app in Settings),
-  light/dark theme, optional wallpaper (dynamic) colours.
+- Interface currently translated into English, Greek and French (other phone languages fall back
+  to English; on Android 13+ the app language can be chosen in Settings), light/dark theme,
+  optional wallpaper (dynamic) colours.
 
 Some publishers (e.g. NYT, France 24, RFI, TV5MONDE) block automated readers; for those the reader
 shows the summary and an *Open original* button.
 
 ## Installing on a phone
 
-1. Copy `release/PocketNews-v1.4.1.apk` (built locally) to the phone (USB, email, cloud drive…).
+1. Copy `release/PocketNews-v1.7.1.apk` (built locally) to the phone (USB, email, cloud drive…).
 2. Open it and allow *Install unknown apps* for the app you opened it from when asked.
 
 ## Signing key — back it up!

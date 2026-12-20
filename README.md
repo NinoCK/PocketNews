@@ -9,10 +9,11 @@ Updates install over earlier versions without losing saved stories.
 
 ## Features
 
-- **444 built-in sources in 19 languages**: 138 English, 70 Greek, 93 French, plus Spanish,
+- **518 built-in sources in 19 languages**: 198 English, 73 Greek, 104 French, plus Spanish,
   German, Italian, Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, Arabic, Persian, Hebrew,
   Hindi, Chinese, Japanese and Korean. Every feed was checked live through the app's own parser.
 - **Topics as tabs:** All · Top stories · World · Politics · Business · Technology ·
+  Android & phones · Computers & hardware · DIY & electronics · Smart home · Gaming ·
   Science & environment · Health · Sports · Culture. Choose which topics you see (the sliders icon at the
   end of the bar, or Settings → Topics); hidden topics are left out of the headlines and their
   sources aren't downloaded.

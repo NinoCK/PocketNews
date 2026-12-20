@@ -1,11 +1,16 @@
 package com.pocketnews.app.data.feed
 
 import com.pocketnews.app.data.model.Category
+import com.pocketnews.app.data.model.Category.ANDROID
 import com.pocketnews.app.data.model.Category.BUSINESS
 import com.pocketnews.app.data.model.Category.CULTURE
+import com.pocketnews.app.data.model.Category.DIY
+import com.pocketnews.app.data.model.Category.GAMING
+import com.pocketnews.app.data.model.Category.HARDWARE
 import com.pocketnews.app.data.model.Category.HEALTH
 import com.pocketnews.app.data.model.Category.POLITICS
 import com.pocketnews.app.data.model.Category.SCIENCE
+import com.pocketnews.app.data.model.Category.SMART_HOME
 import com.pocketnews.app.data.model.Category.SPORTS
 import com.pocketnews.app.data.model.Category.TECH
 import com.pocketnews.app.data.model.Category.TOP
@@ -50,7 +55,7 @@ import com.pocketnews.app.data.model.Region.WORLD
 object SourceCatalog {
 
     /** Bumped whenever recommended sources are added, so existing installs pick them up. */
-    const val VERSION = 2
+    const val VERSION = 3
 
     private val W = Category.WORLD
 
@@ -208,6 +213,71 @@ object SourceCatalog {
         s("hollywoodreporter", "The Hollywood Reporter", "https://www.hollywoodreporter.com/feed/", EN, WORLD, "US", CULTURE),
         s("npr_arts", "NPR · Arts & life", "https://feeds.npr.org/1008/rss.xml", EN, WORLD, "US", CULTURE),
         s("rollingstone", "Rolling Stone", "https://www.rollingstone.com/feed/", EN, WORLD, "US", CULTURE),
+        // Android & phones
+        s("androidauthority", "Android Authority", "https://www.androidauthority.com/feed/", EN, WORLD, "US", ANDROID, on = true),
+        s("androidpolice", "Android Police", "https://www.androidpolice.com/feed/", EN, WORLD, "US", ANDROID, on = true),
+        s("9to5google", "9to5Google", "https://9to5google.com/feed/", EN, WORLD, "US", ANDROID, on = true),
+        s("xda", "XDA", "https://www.xda-developers.com/feed/", EN, WORLD, "US", ANDROID, on = true),
+        s("androidcentral", "Android Central", "https://www.androidcentral.com/feeds.xml", EN, WORLD, "US", ANDROID),
+        s("droidlife", "Droid Life", "https://www.droid-life.com/feed/", EN, WORLD, "US", ANDROID),
+        s("androidheadlines", "Android Headlines", "https://www.androidheadlines.com/feed", EN, WORLD, "US", ANDROID),
+        s("phonearena", "PhoneArena", "https://www.phonearena.com/feed", EN, WORLD, "", ANDROID),
+        s("sammobile", "SamMobile", "https://www.sammobile.com/feed/", EN, WORLD, "", ANDROID),
+        s("gizmochina", "Gizmochina", "https://www.gizmochina.com/feed/", EN, WORLD, "", ANDROID),
+        s("android_devs", "Android Developers Blog", "https://developer.android.com/static/blog/atom.xml", EN, WORLD, "US", ANDROID),
+        // Computers & hardware
+        s("tomshardware", "Tom's Hardware", "https://www.tomshardware.com/feeds.xml", EN, WORLD, "US", HARDWARE, on = true),
+        s("techpowerup", "TechPowerUp", "https://www.techpowerup.com/rss/news", EN, WORLD, "US", HARDWARE, on = true),
+        s("raspberrypi", "Raspberry Pi", "https://www.raspberrypi.com/news/feed/", EN, WORLD, "GB", HARDWARE, on = true),
+        s("jeffgeerling", "Jeff Geerling", "https://www.jeffgeerling.com/blog.xml", EN, WORLD, "US", HARDWARE, on = true),
+        s("liliputing", "Liliputing", "https://liliputing.com/feed/", EN, WORLD, "US", HARDWARE),
+        s("wccftech", "Wccftech", "https://wccftech.com/feed/", EN, WORLD, "", HARDWARE),
+        s("kitguru", "KitGuru", "https://www.kitguru.net/feed/", EN, WORLD, "GB", HARDWARE),
+        s("techspot", "TechSpot", "https://www.techspot.com/backend.xml", EN, WORLD, "US", HARDWARE),
+        s("phoronix", "Phoronix", "https://www.phoronix.com/rss.php", EN, WORLD, "US", HARDWARE),
+        s("servethehome", "ServeTheHome", "https://www.servethehome.com/feed/", EN, WORLD, "US", HARDWARE),
+        s("tweaktown", "TweakTown", "https://www.tweaktown.com/feeds/news-mf.xml", EN, WORLD, "AU", HARDWARE),
+        s("hothardware", "HotHardware", "https://hothardware.com/rss/news.aspx", EN, WORLD, "US", HARDWARE),
+        s("notebookcheck", "Notebookcheck", "https://www.notebookcheck.net/News.152.100.html", EN, WORLD, "DE", HARDWARE),
+        s("pcworld", "PCWorld", "https://www.pcworld.com/feed", EN, WORLD, "US", HARDWARE),
+        // DIY & electronics
+        s("hackaday", "Hackaday", "https://hackaday.com/blog/feed/", EN, WORLD, "US", DIY, on = true),
+        s("cnx", "CNX Software", "https://www.cnx-software.com/feed/", EN, WORLD, "", DIY, on = true),
+        s("randomnerd", "Random Nerd Tutorials", "https://randomnerdtutorials.com/feed/", EN, WORLD, "", DIY, on = true),
+        s("hackster", "Hackster.io", "https://www.hackster.io/news.atom", EN, WORLD, "US", DIY),
+        s("adafruit", "Adafruit", "https://blog.adafruit.com/feed/", EN, WORLD, "US", DIY),
+        s("arduino", "Arduino Blog", "https://blog.arduino.cc/feed/", EN, WORLD, "IT", DIY),
+        s("magpi", "The MagPi", "https://magazine.raspberrypi.com/feed", EN, WORLD, "GB", DIY),
+        s("makezine", "Make:", "https://makezine.com/feed/", EN, WORLD, "US", DIY),
+        s("electronicslab", "Electronics-Lab", "https://www.electronics-lab.com/feed/", EN, WORLD, "", DIY),
+        s("espressif", "Espressif Developer Blog", "https://developer.espressif.com/blog/index.xml", EN, WORLD, "CN", DIY),
+        // Smart home
+        s("homeassistant", "Home Assistant", "https://www.home-assistant.io/atom.xml", EN, WORLD, "", SMART_HOME, on = true),
+        s("smarthomescene", "SmartHomeScene", "https://smarthomescene.com/feed/", EN, WORLD, "", SMART_HOME, on = true),
+        s("verge_smarthome", "The Verge · Smart home", "https://www.theverge.com/rss/smart-home/index.xml", EN, WORLD, "US", SMART_HOME, on = true),
+        s("howtogeek_smarthome", "How-To Geek · Smart home", "https://www.howtogeek.com/feed/category/smart-home/", EN, WORLD, "US", SMART_HOME),
+        s("matteralpha", "Matter Alpha", "https://www.matteralpha.com/feed", EN, WORLD, "", SMART_HOME),
+        s("cnet_smarthome", "CNET · Smart home", "https://www.cnet.com/rss/smart-home/", EN, WORLD, "US", SMART_HOME),
+        s("simplehomelab", "SimpleHomelab", "https://www.simplehomelab.com/feed/", EN, WORLD, "US", SMART_HOME),
+        s("9to5mac_homekit", "9to5Mac · HomeKit", "https://9to5mac.com/guides/homekit/feed/", EN, WORLD, "US", SMART_HOME),
+        // Gaming
+        s("ign", "IGN", "https://feeds.feedburner.com/ign/all", EN, WORLD, "US", GAMING, on = true),
+        s("pcgamer", "PC Gamer", "https://www.pcgamer.com/rss/", EN, WORLD, "US", GAMING, on = true),
+        s("vgc", "VGC", "https://www.videogameschronicle.com/feed/", EN, WORLD, "GB", GAMING, on = true),
+        s("pocketgamer", "Pocket Gamer", "https://www.pocketgamer.com/index.rss", EN, WORLD, "GB", GAMING, on = true),
+        s("eurogamer", "Eurogamer", "https://www.eurogamer.net/feed", EN, WORLD, "GB", GAMING),
+        s("polygon", "Polygon", "https://www.polygon.com/feed/", EN, WORLD, "US", GAMING),
+        s("gamespot", "GameSpot", "https://www.gamespot.com/feeds/mashup/", EN, WORLD, "US", GAMING),
+        s("rps", "Rock Paper Shotgun", "https://www.rockpapershotgun.com/feed", EN, WORLD, "GB", GAMING),
+        s("kotaku", "Kotaku", "https://kotaku.com/feed", EN, WORLD, "US", GAMING),
+        s("guardian_games", "The Guardian · Games", "https://www.theguardian.com/games/rss", EN, WORLD, "GB", GAMING),
+        s("gamesindustry", "GamesIndustry.biz", "https://www.gamesindustry.biz/feed", EN, WORLD, "GB", GAMING),
+        s("nintendolife", "Nintendo Life", "https://www.nintendolife.com/feeds/latest", EN, WORLD, "GB", GAMING),
+        s("pushsquare", "Push Square", "https://www.pushsquare.com/feeds/latest", EN, WORLD, "GB", GAMING),
+        s("purexbox", "Pure Xbox", "https://www.purexbox.com/feeds/latest", EN, WORLD, "GB", GAMING),
+        s("destructoid", "Destructoid", "https://www.destructoid.com/feed/", EN, WORLD, "US", GAMING),
+        s("gamingonlinux", "GamingOnLinux", "https://www.gamingonlinux.com/article_rss.php", EN, WORLD, "GB", GAMING),
+        s("gematsu", "Gematsu", "https://www.gematsu.com/feed", EN, WORLD, "US", GAMING),
 
         // ═════════════════════════════ Ελληνικά ═════════════════════════════
         s("ingr_world", "in.gr · Κόσμος", "https://www.in.gr/world/feed/", EL, WORLD, "GR", on = true),
@@ -288,6 +358,11 @@ object SourceCatalog {
         s("culturenow", "Culturenow", "https://www.culturenow.gr/feed/", EL, GREECE_CYPRUS, "GR", CULTURE),
         s("bovary", "Bovary", "https://www.bovary.gr/rss.xml", EL, GREECE_CYPRUS, "GR", CULTURE),
         s("mixanitouxronou", "Η Μηχανή του Χρόνου", "https://www.mixanitouxronou.gr/feed/", EL, GREECE_CYPRUS, "GR", CULTURE),
+        // Android & κινητά
+        s("techmaniacs", "Techmaniacs", "https://techmaniacs.gr/feed/", EL, WORLD, "GR", ANDROID),
+        // Gaming
+        s("ragequit", "RageQuit", "https://ragequit.gr/feed/", EL, WORLD, "GR", GAMING, on = true),
+        s("gameover_gr", "GameOver", "https://gameover.gr/feed/", EL, WORLD, "GR", GAMING),
 
         // ═════════════════════════════ Français ═════════════════════════════
         s("lemonde_intl", "Le Monde · International", "https://www.lemonde.fr/international/rss_full.xml", FR, WORLD, "FR", on = true),
@@ -357,7 +432,6 @@ object SourceCatalog {
         // Tech
         s("numerama", "Numerama", "https://www.numerama.com/feed/", FR, WORLD, "FR", TECH, on = true),
         s("01net", "01net", "https://www.01net.com/actualites/feed/", FR, WORLD, "FR", TECH),
-        s("frandroid", "Frandroid", "https://www.frandroid.com/feed", FR, WORLD, "FR", TECH),
         s("lesnumeriques", "Les Numériques", "https://www.lesnumeriques.com/rss.xml", FR, WORLD, "FR", TECH),
         s("lemonde_pixels", "Le Monde · Pixels", "https://www.lemonde.fr/pixels/rss_full.xml", FR, WORLD, "FR", TECH),
         s("clubic", "Clubic", "https://www.clubic.com/feed/news.rss", FR, WORLD, "FR", TECH),
@@ -391,6 +465,22 @@ object SourceCatalog {
         s("inrocks", "Les Inrockuptibles", "https://www.lesinrocks.com/feed/", FR, EUROPE, "FR", CULTURE),
         s("franceinfo_culture", "franceinfo · Culture", "https://www.francetvinfo.fr/culture.rss", FR, EUROPE, "FR", CULTURE),
         s("figaro_culture", "Le Figaro · Culture", "https://www.lefigaro.fr/rss/figaro_culture.xml", FR, EUROPE, "FR", CULTURE),
+        // Android & smartphones
+        s("frandroid", "Frandroid", "https://www.frandroid.com/feed", FR, WORLD, "FR", ANDROID, on = true),
+        s("phonandroid", "Phonandroid", "https://www.phonandroid.com/feed", FR, WORLD, "FR", ANDROID),
+        s("android_mt", "Android MT", "https://android-mt.ouest-france.fr/feed/", FR, WORLD, "FR", ANDROID),
+        // PC & matériel
+        s("tomshardware_fr", "Tom's Hardware France", "https://www.tomshardware.fr/feed/", FR, WORLD, "FR", HARDWARE, on = true),
+        s("comptoir_hardware", "Le Comptoir du Hardware", "https://www.comptoir-hardware.com/home.xml", FR, WORLD, "FR", HARDWARE),
+        s("overclocking_com", "Overclocking.com", "https://overclocking.com/feed/", FR, WORLD, "FR", HARDWARE),
+        // Maison connectée
+        s("maison_domotique", "Maison et Domotique", "https://www.maison-et-domotique.com/feed/", FR, WORLD, "FR", SMART_HOME, on = true),
+        s("domoblog", "Domo-blog", "https://www.domo-blog.fr/feed/", FR, WORLD, "FR", SMART_HOME),
+        // Jeux vidéo
+        s("jeuxvideo", "Jeuxvideo.com", "https://www.jeuxvideo.com/rss/rss.xml", FR, WORLD, "FR", GAMING, on = true),
+        s("gamekult", "Gamekult", "https://www.gamekult.com/feed.xml", FR, WORLD, "FR", GAMING),
+        s("gameblog", "Gameblog", "https://www.gameblog.fr/rssmap/rss_all.xml", FR, WORLD, "FR", GAMING),
+        s("nofrag", "NoFrag", "https://nofrag.com/feed/", FR, WORLD, "FR", GAMING),
 
         // ═════════════════════════════ Español ═════════════════════════════
         s("elpais", "El País", "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada", ES, EUROPE, "ES", TOP, on = true),
@@ -575,6 +665,37 @@ object SourceCatalog {
         sources.filter { it.defaultEnabled && it.language in languages }.map { it.id }.toSet()
 
     val defaultEnabledIds: Set<String> = recommendedFor(NewsLanguage.DEFAULT_SELECTED)
+
+    /**
+     * Recommended sources an install at catalogue [storedVersion] has not been offered yet, for the
+     * [languages] it follows. Sources recommended before that version are left as the user set them.
+     */
+    fun newlyRecommended(storedVersion: Int, languages: Set<NewsLanguage>): Set<String> {
+        val recommended = recommendedFor(languages)
+        return when {
+            storedVersion >= VERSION -> emptySet()
+            storedVersion <= 1 -> recommended - V1_IDS
+            else -> recommended intersect V3_IDS
+        }
+    }
+
+    /**
+     * Source ids new in catalogue version 3 (the Android, hardware, DIY, smart home and gaming topics),
+     * or recommended for the first time in it (Frandroid, which moved from Tech to Android).
+     */
+    val V3_IDS: Set<String> = setOf(
+        "androidauthority", "androidpolice", "9to5google", "xda", "androidcentral", "droidlife", "androidheadlines",
+        "phonearena", "sammobile", "gizmochina", "android_devs", "tomshardware", "techpowerup", "raspberrypi",
+        "jeffgeerling", "liliputing", "wccftech", "kitguru", "techspot", "phoronix", "servethehome", "tweaktown",
+        "hothardware", "notebookcheck", "pcworld", "hackaday", "cnx", "randomnerd", "hackster", "adafruit",
+        "arduino", "magpi", "makezine", "electronicslab", "espressif", "homeassistant", "smarthomescene",
+        "verge_smarthome", "howtogeek_smarthome", "matteralpha", "cnet_smarthome", "simplehomelab",
+        "9to5mac_homekit", "ign", "pcgamer", "vgc", "pocketgamer", "eurogamer", "polygon", "gamespot", "rps",
+        "kotaku", "guardian_games", "gamesindustry", "nintendolife", "pushsquare", "purexbox", "destructoid",
+        "gamingonlinux", "gematsu", "techmaniacs", "ragequit", "gameover_gr", "frandroid", "phonandroid",
+        "android_mt", "tomshardware_fr", "comptoir_hardware", "overclocking_com", "maison_domotique", "domoblog",
+        "jeuxvideo", "gamekult", "gameblog", "nofrag",
+    )
 
     /** Source ids that shipped in catalogue version 1 (v1.0.x), used to migrate existing installs. */
     val V1_IDS: Set<String> = setOf(

@@ -173,6 +173,11 @@
     <string name="cat_politics">Politics</string>
     <string name="cat_business">Business</string>
     <string name="cat_tech">Technology</string>
+    <string name="cat_android">Android &amp; phones</string>
+    <string name="cat_hardware">Computers &amp; hardware</string>
+    <string name="cat_diy">DIY &amp; electronics</string>
+    <string name="cat_smart_home">Smart home</string>
+    <string name="cat_gaming">Gaming</string>
     <string name="cat_science">Science &amp; environment</string>
     <string name="cat_health">Health</string>
     <string name="cat_sports">Sports</string>

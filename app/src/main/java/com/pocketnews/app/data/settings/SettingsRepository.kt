@@ -160,7 +160,7 @@ class SettingsRepository(private val context: Context) {
             val explicit = p[Keys.enabled]
             if (explicit != null) {
                 val langs = p[Keys.languages]?.map { NewsLanguage.fromCode(it) }?.toSet() ?: NewsLanguage.DEFAULT_SELECTED
-                val added = SourceCatalog.recommendedFor(langs) - SourceCatalog.V1_IDS
+                val added = SourceCatalog.newlyRecommended(stored, langs)
                 p[Keys.enabled] = explicit + added
             }
             p[Keys.catalogVersion] = SourceCatalog.VERSION

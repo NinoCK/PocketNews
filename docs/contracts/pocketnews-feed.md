@@ -46,7 +46,8 @@ them.
 
 - **The tabs:** *All* first, then each topic the user has switched on (Settings › Topics, or the
   sliders tab at the end of the row), in the order the user put them in, at first: Top stories, World,
-  Politics, Business, Technology, Science & environment, Health, Sports, Culture. Hidden
+  Politics, Business, Technology, Android & phones, Computers & hardware, DIY & electronics, Smart home,
+  Gaming, Science & environment, Health, Sports, Culture. Hidden
   topics have no tab. The sliders tab only opens the topic picker, so it isn't
   a tab here. The screen opens on *All*; a chosen tab whose topic is switched off falls back to it.
 - **The labels:** PocketNews's own strings in its UI language: the per-app language chosen in
@@ -106,7 +107,7 @@ shows](#what-pocketnews-shows)): first *All*, then the topics switched on. Each 
 
 | Column | Type | Meaning |
 | --- | --- | --- |
-| `id` | TEXT | `ALL` for the All tab; otherwise the stable topic id, the name of PocketNews's `Category`: `TOP`, `WORLD`, `POLITICS`, `BUSINESS`, `TECH`, `SCIENCE`, `HEALTH`, `SPORTS`, `CULTURE` |
+| `id` | TEXT | `ALL` for the All tab; otherwise the stable topic id, the name of PocketNews's `Category`: `TOP`, `WORLD`, `POLITICS`, `BUSINESS`, `TECH`, `ANDROID`, `HARDWARE`, `DIY`, `SMART_HOME`, `GAMING`, `SCIENCE`, `HEALTH`, `SPORTS`, `CULTURE` |
 | `label` | TEXT | The tab's name as PocketNews shows it, in its UI language (`ui_locale` from `info`): `All` / `Όλα` / `Tout`, `Top stories` / … |
 | `position` | INTEGER | 0, 1, 2, … in tab order, without gaps; the All tab is 0 |
 
